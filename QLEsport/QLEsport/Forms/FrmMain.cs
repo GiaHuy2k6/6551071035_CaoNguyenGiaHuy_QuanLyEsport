@@ -182,10 +182,10 @@ namespace QLEsport.Forms
             ShowDashboard();
 
         private void btnNavTeamPlayer_Click(object? sender, EventArgs e) =>
-            OpenChildForm(new FrmTeamPlayer(), btnNavTeamPlayer, "Quản lý Đội tuyển & Tuyển thủ");
+            OpenChildForm(new FrmTeamPlayer(), btnNavTeamPlayer, "Đội tuyển & Tuyển thủ");
 
         private void btnNavMatch_Click(object? sender, EventArgs e) =>
-            OpenChildForm(new FrmMatch(), btnNavMatch, "Quản lý Lịch thi đấu & Kết quả");
+            OpenChildForm(new FrmMatch(), btnNavMatch, "Lịch thi đấu & Kết quả");
 
         private void btnNavRanking_Click(object? sender, EventArgs e) =>
             OpenChildForm(new FrmRanking(), btnNavRanking, "Bảng xếp hạng & Thống kê");

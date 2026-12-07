@@ -2,7 +2,7 @@ namespace QLEsport.Forms
 {
     partial class FrmTeamPlayer
     {
-        private System.ComponentModel.IContainer? components = null;
+        private System.ComponentModel.IContainer components = null;
 
         protected override void Dispose(bool disposing)
         {
@@ -110,6 +110,7 @@ namespace QLEsport.Forms
             tabTeams.Text = "Quản lý Đội tuyển";
 
             // pnlTeamForm (Right)
+            pnlTeamForm.AutoScroll = true;
             pnlTeamForm.BackColor = Color.White;
             pnlTeamForm.Controls.Add(tlpTeamButtons);
             pnlTeamForm.Controls.Add(txtTeamCoach);
@@ -364,6 +365,7 @@ namespace QLEsport.Forms
             tabPlayers.Text = "Quản lý Tuyển thủ";
 
             // pnlPlayerForm (Right)
+            pnlPlayerForm.AutoScroll = true;
             pnlPlayerForm.BackColor = Color.White;
             pnlPlayerForm.Controls.Add(tlpPlayerButtons);
             pnlPlayerForm.Controls.Add(cboPlayerTeam);

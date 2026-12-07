@@ -2,7 +2,7 @@ namespace QLEsport.Forms
 {
     partial class FrmMain
     {
-        private System.ComponentModel.IContainer? components = null;
+        private System.ComponentModel.IContainer components = null;
 
         protected override void Dispose(bool disposing)
         {
@@ -117,7 +117,7 @@ namespace QLEsport.Forms
             lblAppLogo.Name = "lblAppLogo";
             lblAppLogo.Size = new Size(121, 31);
             lblAppLogo.TabIndex = 0;
-            lblAppLogo.Text = "QLEsport";
+            lblAppLogo.Text = "Esport Gaming";
 
             // lblAppSub
             lblAppSub.AutoSize = true;
@@ -164,6 +164,7 @@ namespace QLEsport.Forms
             btnNavTeamPlayer.TabIndex = 2;
             btnNavTeamPlayer.Text = "Đội tuyển & Tuyển thủ";
             btnNavTeamPlayer.TextAlign = ContentAlignment.MiddleLeft;
+            btnNavTeamPlayer.UseMnemonic = false;
             btnNavTeamPlayer.UseVisualStyleBackColor = false;
             btnNavTeamPlayer.Click += btnNavTeamPlayer_Click;
 
@@ -183,6 +184,7 @@ namespace QLEsport.Forms
             btnNavMatch.TabIndex = 3;
             btnNavMatch.Text = "Lịch thi đấu & Kết quả";
             btnNavMatch.TextAlign = ContentAlignment.MiddleLeft;
+            btnNavMatch.UseMnemonic = false;
             btnNavMatch.UseVisualStyleBackColor = false;
             btnNavMatch.Click += btnNavMatch_Click;
 
@@ -202,6 +204,7 @@ namespace QLEsport.Forms
             btnNavRanking.TabIndex = 4;
             btnNavRanking.Text = "Bảng xếp hạng & Thống kê";
             btnNavRanking.TextAlign = ContentAlignment.MiddleLeft;
+            btnNavRanking.UseMnemonic = false;
             btnNavRanking.UseVisualStyleBackColor = false;
             btnNavRanking.Click += btnNavRanking_Click;
 
@@ -255,15 +258,15 @@ namespace QLEsport.Forms
             lblPageTitle.Size = new Size(203, 26);
             lblPageTitle.TabIndex = 0;
             lblPageTitle.Text = "Tổng quan giải đấu";
+            lblPageTitle.UseMnemonic = false;
 
             // lblHeaderDate
             lblHeaderDate.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblHeaderDate.AutoSize = true;
             lblHeaderDate.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
             lblHeaderDate.ForeColor = Color.FromArgb(100, 116, 139);
-            lblHeaderDate.Location = new Point(780, 23);
+            lblHeaderDate.Location = new Point(678, 22);
             lblHeaderDate.Name = "lblHeaderDate";
-            lblHeaderDate.Size = new Size(155, 17);
+            lblHeaderDate.Size = new Size(260, 22);
             lblHeaderDate.TabIndex = 1;
             lblHeaderDate.Text = "Hôm nay";
             lblHeaderDate.TextAlign = ContentAlignment.MiddleRight;
@@ -503,6 +506,7 @@ namespace QLEsport.Forms
             lblRecentTitle.Size = new Size(219, 20);
             lblRecentTitle.TabIndex = 0;
             lblRecentTitle.Text = "Lịch thi đấu & Kết quả gần đây";
+            lblRecentTitle.UseMnemonic = false;
 
             btnManageMatches.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnManageMatches.BackColor = Color.FromArgb(238, 242, 255);
@@ -585,7 +589,7 @@ namespace QLEsport.Forms
             MinimumSize = new Size(1040, 640);
             Name = "FrmMain";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "QLEsport - Hệ thống Quản lý Giải đấu Esport";
+            Text = "Esport Gaming - Hệ thống Quản lý Giải đấu Esport";
             Load += FrmMain_Load;
 
             pnlSidebar.ResumeLayout(false);

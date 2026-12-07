@@ -339,7 +339,7 @@ namespace QLEsport.Forms
             txtPlayerFullName.Text = row.Cells["FullName"].Value?.ToString() ?? string.Empty;
             cboPlayerRole.Text = row.Cells["Role"].Value?.ToString() ?? string.Empty;
 
-            if (row.Cells["Age"].Value != null && int.TryParse(row.Cells["Age"].Value.ToString(), out int age))
+            if (row.Cells["Age"].Value?.ToString() is string ageStr && int.TryParse(ageStr, out int age))
             {
                 numPlayerAge.Value = Math.Clamp(age, (int)numPlayerAge.Minimum, (int)numPlayerAge.Maximum);
             }

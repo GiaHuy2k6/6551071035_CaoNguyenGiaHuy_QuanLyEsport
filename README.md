@@ -1,4 +1,4 @@
-# Hệ thống Quản lý Giải đấu Esport (QLEsport)
+# Esport Gaming — Hệ thống Quản lý Giải đấu Esport
 
 ## Thông tin sinh viên
 - **Họ và tên:** Cao Nguyễn Gia Huy
@@ -6,7 +6,7 @@
 - **Môn học:** Thực hành Lập trình Trực quan (THLTTQ)
 
 ## Mô tả ngắn gọn
-**QLEsport** là ứng dụng desktop viết bằng C# Windows Forms (.NET 10) nhằm hỗ trợ quản lý toàn diện một giải đấu thể thao điện tử (Esport). Ứng dụng cho phép người dùng quản lý danh sách đội tuyển, tuyển thủ, lên lịch thi đấu, cập nhật kết quả trận đấu và theo dõi bảng xếp hạng một cách trực quan, nhanh chóng.
+**Esport Gaming** là ứng dụng desktop viết bằng C# Windows Forms (.NET 10) nhằm hỗ trợ quản lý toàn diện một giải đấu thể thao điện tử (Esport). Ứng dụng cho phép người dùng quản lý danh sách đội tuyển, tuyển thủ, lên lịch thi đấu, cập nhật kết quả trận đấu và theo dõi bảng xếp hạng một cách trực quan, nhanh chóng.
 
 ## Quy mô ứng dụng
 - **Chức năng chính:** 4 chức năng

@@ -2,7 +2,7 @@ namespace QLEsport.Forms
 {
     partial class FrmMatch
     {
-        private System.ComponentModel.IContainer? components = null;
+        private System.ComponentModel.IContainer components = null;
 
         protected override void Dispose(bool disposing)
         {
@@ -59,6 +59,7 @@ namespace QLEsport.Forms
             SuspendLayout();
 
             // pnlMatchForm (Right)
+            pnlMatchForm.AutoScroll = true;
             pnlMatchForm.BackColor = Color.White;
             pnlMatchForm.Controls.Add(tlpMatchButtons);
             pnlMatchForm.Controls.Add(pnlScoreBox);
@@ -83,7 +84,7 @@ namespace QLEsport.Forms
             lblMatchFormTitle.AutoSize = true;
             lblMatchFormTitle.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
             lblMatchFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
-            lblMatchFormTitle.Location = new Point(18, 18);
+            lblMatchFormTitle.Location = new Point(18, 14);
             lblMatchFormTitle.Name = "lblMatchFormTitle";
             lblMatchFormTitle.Size = new Size(156, 21);
             lblMatchFormTitle.TabIndex = 0;
@@ -92,7 +93,7 @@ namespace QLEsport.Forms
             lblTeamA.AutoSize = true;
             lblTeamA.Font = new Font("Segoe UI", 9.5F);
             lblTeamA.ForeColor = Color.FromArgb(51, 65, 85);
-            lblTeamA.Location = new Point(18, 54);
+            lblTeamA.Location = new Point(18, 46);
             lblTeamA.Name = "lblTeamA";
             lblTeamA.Size = new Size(64, 17);
             lblTeamA.TabIndex = 1;
@@ -102,7 +103,7 @@ namespace QLEsport.Forms
             cboTeamA.DropDownStyle = ComboBoxStyle.DropDownList;
             cboTeamA.Font = new Font("Segoe UI", 10F);
             cboTeamA.FormattingEnabled = true;
-            cboTeamA.Location = new Point(18, 76);
+            cboTeamA.Location = new Point(18, 66);
             cboTeamA.Name = "cboTeamA";
             cboTeamA.Size = new Size(289, 25);
             cboTeamA.TabIndex = 2;
@@ -110,7 +111,7 @@ namespace QLEsport.Forms
             lblTeamB.AutoSize = true;
             lblTeamB.Font = new Font("Segoe UI", 9.5F);
             lblTeamB.ForeColor = Color.FromArgb(51, 65, 85);
-            lblTeamB.Location = new Point(18, 114);
+            lblTeamB.Location = new Point(18, 100);
             lblTeamB.Name = "lblTeamB";
             lblTeamB.Size = new Size(63, 17);
             lblTeamB.TabIndex = 3;
@@ -120,7 +121,7 @@ namespace QLEsport.Forms
             cboTeamB.DropDownStyle = ComboBoxStyle.DropDownList;
             cboTeamB.Font = new Font("Segoe UI", 10F);
             cboTeamB.FormattingEnabled = true;
-            cboTeamB.Location = new Point(18, 136);
+            cboTeamB.Location = new Point(18, 120);
             cboTeamB.Name = "cboTeamB";
             cboTeamB.Size = new Size(289, 25);
             cboTeamB.TabIndex = 4;
@@ -128,7 +129,7 @@ namespace QLEsport.Forms
             lblMatchDate.AutoSize = true;
             lblMatchDate.Font = new Font("Segoe UI", 9.5F);
             lblMatchDate.ForeColor = Color.FromArgb(51, 65, 85);
-            lblMatchDate.Location = new Point(18, 174);
+            lblMatchDate.Location = new Point(18, 154);
             lblMatchDate.Name = "lblMatchDate";
             lblMatchDate.Size = new Size(106, 17);
             lblMatchDate.TabIndex = 5;
@@ -138,7 +139,7 @@ namespace QLEsport.Forms
             dtpMatchDate.CustomFormat = "dd/MM/yyyy HH:mm";
             dtpMatchDate.Font = new Font("Segoe UI", 10F);
             dtpMatchDate.Format = DateTimePickerFormat.Custom;
-            dtpMatchDate.Location = new Point(18, 196);
+            dtpMatchDate.Location = new Point(18, 174);
             dtpMatchDate.Name = "dtpMatchDate";
             dtpMatchDate.Size = new Size(289, 25);
             dtpMatchDate.TabIndex = 6;
@@ -146,7 +147,7 @@ namespace QLEsport.Forms
             lblFormat.AutoSize = true;
             lblFormat.Font = new Font("Segoe UI", 9.5F);
             lblFormat.ForeColor = Color.FromArgb(51, 65, 85);
-            lblFormat.Location = new Point(18, 234);
+            lblFormat.Location = new Point(18, 208);
             lblFormat.Name = "lblFormat";
             lblFormat.Size = new Size(62, 17);
             lblFormat.TabIndex = 7;
@@ -157,7 +158,7 @@ namespace QLEsport.Forms
             cboFormat.Font = new Font("Segoe UI", 10F);
             cboFormat.FormattingEnabled = true;
             cboFormat.Items.AddRange(["BO1", "BO3", "BO5"]);
-            cboFormat.Location = new Point(18, 256);
+            cboFormat.Location = new Point(18, 228);
             cboFormat.Name = "cboFormat";
             cboFormat.Size = new Size(289, 25);
             cboFormat.TabIndex = 8;
@@ -165,7 +166,7 @@ namespace QLEsport.Forms
             lblStatus.AutoSize = true;
             lblStatus.Font = new Font("Segoe UI", 9.5F);
             lblStatus.ForeColor = Color.FromArgb(51, 65, 85);
-            lblStatus.Location = new Point(18, 294);
+            lblStatus.Location = new Point(18, 262);
             lblStatus.Name = "lblStatus";
             lblStatus.Size = new Size(71, 17);
             lblStatus.TabIndex = 9;
@@ -176,7 +177,7 @@ namespace QLEsport.Forms
             cboStatus.Font = new Font("Segoe UI", 10F);
             cboStatus.FormattingEnabled = true;
             cboStatus.Items.AddRange(["Chưa đấu", "Đang đấu", "Đã kết thúc"]);
-            cboStatus.Location = new Point(18, 316);
+            cboStatus.Location = new Point(18, 282);
             cboStatus.Name = "cboStatus";
             cboStatus.Size = new Size(289, 25);
             cboStatus.TabIndex = 10;
@@ -189,22 +190,22 @@ namespace QLEsport.Forms
             pnlScoreBox.Controls.Add(lblScoreSep);
             pnlScoreBox.Controls.Add(numScoreA);
             pnlScoreBox.Controls.Add(lblScoreTitle);
-            pnlScoreBox.Location = new Point(18, 358);
+            pnlScoreBox.Location = new Point(18, 320);
             pnlScoreBox.Name = "pnlScoreBox";
-            pnlScoreBox.Size = new Size(289, 86);
+            pnlScoreBox.Size = new Size(289, 78);
             pnlScoreBox.TabIndex = 11;
 
             lblScoreTitle.AutoSize = true;
             lblScoreTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblScoreTitle.ForeColor = Color.FromArgb(71, 85, 105);
-            lblScoreTitle.Location = new Point(84, 10);
+            lblScoreTitle.Location = new Point(84, 8);
             lblScoreTitle.Name = "lblScoreTitle";
             lblScoreTitle.Size = new Size(122, 15);
             lblScoreTitle.TabIndex = 0;
             lblScoreTitle.Text = "Tỉ số (Đội A  :  Đội B)";
 
             numScoreA.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            numScoreA.Location = new Point(36, 36);
+            numScoreA.Location = new Point(36, 32);
             numScoreA.Maximum = new decimal([10, 0, 0, 0]);
             numScoreA.Name = "numScoreA";
             numScoreA.Size = new Size(84, 29);
@@ -214,14 +215,14 @@ namespace QLEsport.Forms
             lblScoreSep.AutoSize = true;
             lblScoreSep.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
             lblScoreSep.ForeColor = Color.FromArgb(15, 23, 42);
-            lblScoreSep.Location = new Point(136, 36);
+            lblScoreSep.Location = new Point(136, 32);
             lblScoreSep.Name = "lblScoreSep";
             lblScoreSep.Size = new Size(17, 25);
             lblScoreSep.TabIndex = 2;
             lblScoreSep.Text = ":";
 
             numScoreB.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            numScoreB.Location = new Point(168, 36);
+            numScoreB.Location = new Point(168, 32);
             numScoreB.Maximum = new decimal([10, 0, 0, 0]);
             numScoreB.Name = "numScoreB";
             numScoreB.Size = new Size(84, 29);
@@ -237,12 +238,12 @@ namespace QLEsport.Forms
             tlpMatchButtons.Controls.Add(btnUpdateMatch, 1, 0);
             tlpMatchButtons.Controls.Add(btnDeleteMatch, 0, 1);
             tlpMatchButtons.Controls.Add(btnClearMatch, 1, 1);
-            tlpMatchButtons.Location = new Point(18, 462);
+            tlpMatchButtons.Location = new Point(18, 412);
             tlpMatchButtons.Name = "tlpMatchButtons";
             tlpMatchButtons.RowCount = 2;
             tlpMatchButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             tlpMatchButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            tlpMatchButtons.Size = new Size(289, 92);
+            tlpMatchButtons.Size = new Size(289, 88);
             tlpMatchButtons.TabIndex = 12;
 
             btnAddMatch.BackColor = Color.FromArgb(37, 99, 235);
@@ -338,6 +339,7 @@ namespace QLEsport.Forms
             lblMatchListTitle.Size = new Size(216, 21);
             lblMatchListTitle.TabIndex = 0;
             lblMatchListTitle.Text = "Danh sách Lịch thi đấu & Kết quả";
+            lblMatchListTitle.UseMnemonic = false;
 
             txtSearchMatch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtSearchMatch.BorderStyle = BorderStyle.FixedSingle;

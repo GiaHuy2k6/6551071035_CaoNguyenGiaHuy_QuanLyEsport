@@ -1,3 +1,6 @@
+using QLEsport.Data;
+using QLEsport.Forms;
+
 namespace QLEsport
 {
     internal static class Program
@@ -11,7 +14,8 @@ namespace QLEsport
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+            DatabaseInitializer.Initialize();
+            Application.Run(new FrmMain());
         }
     }
 }

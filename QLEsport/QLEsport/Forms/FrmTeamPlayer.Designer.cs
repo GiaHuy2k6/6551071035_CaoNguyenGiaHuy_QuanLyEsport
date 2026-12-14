@@ -17,7 +17,7 @@ namespace QLEsport.Forms
 
         private void InitializeComponent()
         {
-            tabMain = new TabControl();
+            tabMain = new EsportTabControl();
             tabTeams = new TabPage();
             pnlTeamList = new Panel();
             dgvTeams = new DataGridView();
@@ -114,11 +114,12 @@ namespace QLEsport.Forms
             SuspendLayout();
 
             // tabMain
+            tabMain.BackColor = Color.FromArgb(11, 11, 15);
             tabMain.Controls.Add(tabTeams);
             tabMain.Controls.Add(tabPlayers);
             tabMain.Dock = DockStyle.Fill;
-            tabMain.Font = new Font("Segoe UI", 10F);
-            tabMain.ItemSize = new Size(180, 34);
+            tabMain.Font = new Font("Segoe UI", 9.5F);
+            tabMain.ItemSize = new Size(195, 38);
             tabMain.Location = new Point(0, 0);
             tabMain.Name = "tabMain";
             tabMain.Padding = new Point(14, 6);
@@ -127,19 +128,20 @@ namespace QLEsport.Forms
             tabMain.TabIndex = 0;
 
             // ==================== TAB TEAMS ====================
-            tabTeams.BackColor = Color.FromArgb(241, 245, 249);
+            tabTeams.BackColor = Color.FromArgb(11, 11, 15);
             tabTeams.Controls.Add(pnlTeamList);
             tabTeams.Controls.Add(pnlTeamSpacer);
             tabTeams.Controls.Add(pnlTeamForm);
-            tabTeams.Location = new Point(4, 38);
+            tabTeams.Location = new Point(4, 42);
             tabTeams.Name = "tabTeams";
-            tabTeams.Padding = new Padding(2, 8, 2, 2);
-            tabTeams.Size = new Size(998, 580);
+            tabTeams.Padding = new Padding(0, 10, 0, 0);
+            tabTeams.Size = new Size(998, 576);
             tabTeams.TabIndex = 0;
             tabTeams.Text = "Quản lý Đội tuyển";
 
             // pnlTeamForm (Right)
-            pnlTeamForm.BackColor = Color.White;
+            pnlTeamForm.BackColor = Color.FromArgb(24, 24, 32);
+            pnlTeamForm.Padding = new Padding(1);
             pnlTeamForm.Controls.Add(pnlTeamRoster);
             pnlTeamForm.Controls.Add(pnlTeamInputs);
             pnlTeamForm.Dock = DockStyle.Right;
@@ -149,6 +151,7 @@ namespace QLEsport.Forms
             pnlTeamForm.TabIndex = 2;
 
             // pnlTeamInputs (Top of right panel)
+            pnlTeamInputs.BackColor = Color.FromArgb(24, 24, 32);
             pnlTeamInputs.Controls.Add(tlpTeamButtons);
             pnlTeamInputs.Controls.Add(txtTeamCoach);
             pnlTeamInputs.Controls.Add(lblTeamCoach);
@@ -166,17 +169,17 @@ namespace QLEsport.Forms
             pnlTeamInputs.TabIndex = 0;
 
             lblTeamFormTitle.AutoSize = true;
-            lblTeamFormTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblTeamFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblTeamFormTitle.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            lblTeamFormTitle.ForeColor = Color.FromArgb(245, 245, 247);
             lblTeamFormTitle.Location = new Point(16, 14);
             lblTeamFormTitle.Name = "lblTeamFormTitle";
-            lblTeamFormTitle.Size = new Size(149, 20);
+            lblTeamFormTitle.Size = new Size(155, 20);
             lblTeamFormTitle.TabIndex = 0;
-            lblTeamFormTitle.Text = "Thông tin Đội tuyển";
+            lblTeamFormTitle.Text = "THÔNG TIN ĐỘI TUYỂN";
 
             lblTeamName.AutoSize = true;
             lblTeamName.Font = new Font("Segoe UI", 9F);
-            lblTeamName.ForeColor = Color.FromArgb(51, 65, 85);
+            lblTeamName.ForeColor = Color.FromArgb(156, 163, 175);
             lblTeamName.Location = new Point(16, 44);
             lblTeamName.Name = "lblTeamName";
             lblTeamName.Size = new Size(100, 15);
@@ -194,7 +197,7 @@ namespace QLEsport.Forms
 
             lblTeamTag.AutoSize = true;
             lblTeamTag.Font = new Font("Segoe UI", 9F);
-            lblTeamTag.ForeColor = Color.FromArgb(51, 65, 85);
+            lblTeamTag.ForeColor = Color.FromArgb(156, 163, 175);
             lblTeamTag.Location = new Point(16, 94);
             lblTeamTag.Name = "lblTeamTag";
             lblTeamTag.Size = new Size(103, 15);
@@ -212,7 +215,7 @@ namespace QLEsport.Forms
 
             lblTeamRegion.AutoSize = true;
             lblTeamRegion.Font = new Font("Segoe UI", 9F);
-            lblTeamRegion.ForeColor = Color.FromArgb(51, 65, 85);
+            lblTeamRegion.ForeColor = Color.FromArgb(156, 163, 175);
             lblTeamRegion.Location = new Point(16, 144);
             lblTeamRegion.Name = "lblTeamRegion";
             lblTeamRegion.Size = new Size(52, 15);
@@ -230,7 +233,7 @@ namespace QLEsport.Forms
 
             lblTeamCoach.AutoSize = true;
             lblTeamCoach.Font = new Font("Segoe UI", 9F);
-            lblTeamCoach.ForeColor = Color.FromArgb(51, 65, 85);
+            lblTeamCoach.ForeColor = Color.FromArgb(156, 163, 175);
             lblTeamCoach.Location = new Point(16, 194);
             lblTeamCoach.Name = "lblTeamCoach";
             lblTeamCoach.Size = new Size(92, 15);
@@ -320,6 +323,7 @@ namespace QLEsport.Forms
             btnClearTeam.Click += btnClearTeam_Click;
 
             // pnlTeamRoster (Fill remaining bottom height)
+            pnlTeamRoster.BackColor = Color.FromArgb(24, 24, 32);
             pnlTeamRoster.Controls.Add(dgvTeamRoster);
             pnlTeamRoster.Controls.Add(lblTeamRosterTitle);
             pnlTeamRoster.Controls.Add(pnlTeamRosterDivider);
@@ -330,7 +334,7 @@ namespace QLEsport.Forms
             pnlTeamRoster.Size = new Size(335, 210);
             pnlTeamRoster.TabIndex = 1;
 
-            pnlTeamRosterDivider.BackColor = Color.FromArgb(226, 232, 240);
+            pnlTeamRosterDivider.BackColor = Color.FromArgb(42, 42, 53);
             pnlTeamRosterDivider.Dock = DockStyle.Top;
             pnlTeamRosterDivider.Location = new Point(16, 4);
             pnlTeamRosterDivider.Name = "pnlTeamRosterDivider";
@@ -338,14 +342,14 @@ namespace QLEsport.Forms
             pnlTeamRosterDivider.TabIndex = 0;
 
             lblTeamRosterTitle.Dock = DockStyle.Top;
-            lblTeamRosterTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblTeamRosterTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblTeamRosterTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblTeamRosterTitle.ForeColor = Color.FromArgb(245, 245, 247);
             lblTeamRosterTitle.Location = new Point(16, 5);
             lblTeamRosterTitle.Name = "lblTeamRosterTitle";
             lblTeamRosterTitle.Padding = new Padding(0, 8, 0, 6);
             lblTeamRosterTitle.Size = new Size(303, 32);
             lblTeamRosterTitle.TabIndex = 1;
-            lblTeamRosterTitle.Text = "Đội hình hiện tại (chọn đội để xem)";
+            lblTeamRosterTitle.Text = "ĐỘI HÌNH HIỆN TẠI";
 
             dgvTeamRoster.Dock = DockStyle.Fill;
             dgvTeamRoster.Location = new Point(16, 37);
@@ -354,7 +358,7 @@ namespace QLEsport.Forms
             dgvTeamRoster.TabIndex = 2;
 
             // pnlTeamSpacer
-            pnlTeamSpacer.BackColor = Color.FromArgb(241, 245, 249);
+            pnlTeamSpacer.BackColor = Color.FromArgb(11, 11, 15);
             pnlTeamSpacer.Dock = DockStyle.Right;
             pnlTeamSpacer.Location = new Point(649, 8);
             pnlTeamSpacer.Name = "pnlTeamSpacer";
@@ -362,7 +366,7 @@ namespace QLEsport.Forms
             pnlTeamSpacer.TabIndex = 1;
 
             // pnlTeamList (Left)
-            pnlTeamList.BackColor = Color.White;
+            pnlTeamList.BackColor = Color.FromArgb(24, 24, 32);
             pnlTeamList.Controls.Add(dgvTeams);
             pnlTeamList.Controls.Add(pnlTeamFooter);
             pnlTeamList.Controls.Add(pnlTeamSearch);
@@ -373,6 +377,7 @@ namespace QLEsport.Forms
             pnlTeamList.Size = new Size(647, 570);
             pnlTeamList.TabIndex = 0;
 
+            pnlTeamSearch.BackColor = Color.FromArgb(24, 24, 32);
             pnlTeamSearch.Controls.Add(btnExportTeams);
             pnlTeamSearch.Controls.Add(btnResetTeamSearch);
             pnlTeamSearch.Controls.Add(cboFilterTeamRegion);
@@ -385,13 +390,13 @@ namespace QLEsport.Forms
             pnlTeamSearch.TabIndex = 0;
 
             lblTeamListTitle.AutoSize = true;
-            lblTeamListTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblTeamListTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblTeamListTitle.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            lblTeamListTitle.ForeColor = Color.FromArgb(245, 245, 247);
             lblTeamListTitle.Location = new Point(0, 2);
             lblTeamListTitle.Name = "lblTeamListTitle";
-            lblTeamListTitle.Size = new Size(153, 20);
+            lblTeamListTitle.Size = new Size(165, 20);
             lblTeamListTitle.TabIndex = 0;
-            lblTeamListTitle.Text = "Danh sách Đội tuyển";
+            lblTeamListTitle.Text = "DANH SÁCH ĐỘI TUYỂN";
 
             btnExportTeams.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnExportTeams.BackColor = Color.FromArgb(238, 242, 255);
@@ -443,7 +448,7 @@ namespace QLEsport.Forms
             btnResetTeamSearch.UseVisualStyleBackColor = false;
             btnResetTeamSearch.Click += btnResetTeamSearch_Click;
 
-            pnlTeamFooter.BackColor = Color.FromArgb(248, 250, 252);
+            pnlTeamFooter.BackColor = Color.FromArgb(18, 18, 24);
             pnlTeamFooter.Controls.Add(lblTeamSummary);
             pnlTeamFooter.Dock = DockStyle.Bottom;
             pnlTeamFooter.Location = new Point(14, 524);
@@ -454,7 +459,7 @@ namespace QLEsport.Forms
 
             lblTeamSummary.Dock = DockStyle.Fill;
             lblTeamSummary.Font = new Font("Segoe UI", 8.5F);
-            lblTeamSummary.ForeColor = Color.FromArgb(71, 85, 105);
+            lblTeamSummary.ForeColor = Color.FromArgb(156, 163, 175);
             lblTeamSummary.Location = new Point(10, 0);
             lblTeamSummary.Name = "lblTeamSummary";
             lblTeamSummary.Size = new Size(599, 32);
@@ -470,19 +475,20 @@ namespace QLEsport.Forms
             dgvTeams.CellClick += dgvTeams_CellClick;
 
             // ==================== TAB PLAYERS ====================
-            tabPlayers.BackColor = Color.FromArgb(241, 245, 249);
+            tabPlayers.BackColor = Color.FromArgb(11, 11, 15);
             tabPlayers.Controls.Add(pnlPlayerList);
             tabPlayers.Controls.Add(pnlPlayerSpacer);
             tabPlayers.Controls.Add(pnlPlayerForm);
-            tabPlayers.Location = new Point(4, 38);
+            tabPlayers.Location = new Point(4, 42);
             tabPlayers.Name = "tabPlayers";
-            tabPlayers.Padding = new Padding(2, 8, 2, 2);
-            tabPlayers.Size = new Size(998, 580);
+            tabPlayers.Padding = new Padding(0, 10, 0, 0);
+            tabPlayers.Size = new Size(998, 576);
             tabPlayers.TabIndex = 1;
             tabPlayers.Text = "Quản lý Tuyển thủ";
 
             // pnlPlayerForm (Right)
-            pnlPlayerForm.BackColor = Color.White;
+            pnlPlayerForm.BackColor = Color.FromArgb(24, 24, 32);
+            pnlPlayerForm.Padding = new Padding(1);
             pnlPlayerForm.Controls.Add(pnlPlayerCardWrap);
             pnlPlayerForm.Controls.Add(pnlPlayerInputs);
             pnlPlayerForm.Dock = DockStyle.Right;
@@ -492,6 +498,7 @@ namespace QLEsport.Forms
             pnlPlayerForm.TabIndex = 2;
 
             // pnlPlayerInputs (Top)
+            pnlPlayerInputs.BackColor = Color.FromArgb(24, 24, 32);
             pnlPlayerInputs.Controls.Add(tlpPlayerButtons);
             pnlPlayerInputs.Controls.Add(cboPlayerTeam);
             pnlPlayerInputs.Controls.Add(lblPlayerTeam);
@@ -511,17 +518,17 @@ namespace QLEsport.Forms
             pnlPlayerInputs.TabIndex = 0;
 
             lblPlayerFormTitle.AutoSize = true;
-            lblPlayerFormTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblPlayerFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblPlayerFormTitle.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            lblPlayerFormTitle.ForeColor = Color.FromArgb(245, 245, 247);
             lblPlayerFormTitle.Location = new Point(16, 14);
             lblPlayerFormTitle.Name = "lblPlayerFormTitle";
-            lblPlayerFormTitle.Size = new Size(155, 20);
+            lblPlayerFormTitle.Size = new Size(165, 20);
             lblPlayerFormTitle.TabIndex = 0;
-            lblPlayerFormTitle.Text = "Thông tin Tuyển thủ";
+            lblPlayerFormTitle.Text = "THÔNG TIN TUYỂN THỦ";
 
             lblPlayerIgn.AutoSize = true;
             lblPlayerIgn.Font = new Font("Segoe UI", 9F);
-            lblPlayerIgn.ForeColor = Color.FromArgb(51, 65, 85);
+            lblPlayerIgn.ForeColor = Color.FromArgb(156, 163, 175);
             lblPlayerIgn.Location = new Point(16, 44);
             lblPlayerIgn.Name = "lblPlayerIgn";
             lblPlayerIgn.Size = new Size(131, 15);
@@ -539,7 +546,7 @@ namespace QLEsport.Forms
 
             lblPlayerFullName.AutoSize = true;
             lblPlayerFullName.Font = new Font("Segoe UI", 9F);
-            lblPlayerFullName.ForeColor = Color.FromArgb(51, 65, 85);
+            lblPlayerFullName.ForeColor = Color.FromArgb(156, 163, 175);
             lblPlayerFullName.Location = new Point(16, 94);
             lblPlayerFullName.Name = "lblPlayerFullName";
             lblPlayerFullName.Size = new Size(60, 15);
@@ -557,7 +564,7 @@ namespace QLEsport.Forms
 
             lblPlayerRole.AutoSize = true;
             lblPlayerRole.Font = new Font("Segoe UI", 9F);
-            lblPlayerRole.ForeColor = Color.FromArgb(51, 65, 85);
+            lblPlayerRole.ForeColor = Color.FromArgb(156, 163, 175);
             lblPlayerRole.Location = new Point(16, 144);
             lblPlayerRole.Name = "lblPlayerRole";
             lblPlayerRole.Size = new Size(80, 15);
@@ -575,7 +582,7 @@ namespace QLEsport.Forms
 
             lblPlayerAge.AutoSize = true;
             lblPlayerAge.Font = new Font("Segoe UI", 9F);
-            lblPlayerAge.ForeColor = Color.FromArgb(51, 65, 85);
+            lblPlayerAge.ForeColor = Color.FromArgb(156, 163, 175);
             lblPlayerAge.Location = new Point(218, 144);
             lblPlayerAge.Name = "lblPlayerAge";
             lblPlayerAge.Size = new Size(31, 15);
@@ -595,7 +602,7 @@ namespace QLEsport.Forms
 
             lblPlayerTeam.AutoSize = true;
             lblPlayerTeam.Font = new Font("Segoe UI", 9F);
-            lblPlayerTeam.ForeColor = Color.FromArgb(51, 65, 85);
+            lblPlayerTeam.ForeColor = Color.FromArgb(156, 163, 175);
             lblPlayerTeam.Location = new Point(16, 194);
             lblPlayerTeam.Name = "lblPlayerTeam";
             lblPlayerTeam.Size = new Size(79, 15);
@@ -685,6 +692,7 @@ namespace QLEsport.Forms
             btnClearPlayer.Click += btnClearPlayer_Click;
 
             // pnlPlayerCardWrap (Fill remaining bottom height)
+            pnlPlayerCardWrap.BackColor = Color.FromArgb(24, 24, 32);
             pnlPlayerCardWrap.Controls.Add(pnlPlayerCard);
             pnlPlayerCardWrap.Dock = DockStyle.Fill;
             pnlPlayerCardWrap.Location = new Point(0, 360);
@@ -696,7 +704,7 @@ namespace QLEsport.Forms
             // Adjust pnlPlayerInputs height so card fills nicely right below buttons
             pnlPlayerInputs.Size = new Size(335, 360);
 
-            pnlPlayerCard.BackColor = Color.FromArgb(15, 23, 42);
+            pnlPlayerCard.BackColor = Color.FromArgb(22, 17, 20);
             pnlPlayerCard.Controls.Add(lblCardExtra);
             pnlPlayerCard.Controls.Add(lblCardTeam);
             pnlPlayerCard.Controls.Add(lblCardRoleAge);
@@ -710,17 +718,19 @@ namespace QLEsport.Forms
             pnlPlayerCard.TabIndex = 0;
 
             lblCardBadge.AutoSize = true;
+            lblCardBadge.BackColor = Color.Transparent;
             lblCardBadge.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            lblCardBadge.ForeColor = Color.FromArgb(129, 140, 248);
+            lblCardBadge.ForeColor = Color.FromArgb(255, 42, 59);
             lblCardBadge.Location = new Point(16, 14);
             lblCardBadge.Name = "lblCardBadge";
             lblCardBadge.Size = new Size(125, 13);
             lblCardBadge.TabIndex = 0;
-            lblCardBadge.Text = "HỒ SƠ TUYỂN THỦ";
+            lblCardBadge.Text = "// HỒ SƠ TUYỂN THỦ";
 
             lblCardIgn.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblCardIgn.BackColor = Color.Transparent;
             lblCardIgn.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            lblCardIgn.ForeColor = Color.White;
+            lblCardIgn.ForeColor = Color.FromArgb(248, 249, 250);
             lblCardIgn.Location = new Point(15, 34);
             lblCardIgn.Name = "lblCardIgn";
             lblCardIgn.Size = new Size(272, 32);
@@ -728,8 +738,9 @@ namespace QLEsport.Forms
             lblCardIgn.Text = "Chọn tuyển thủ";
 
             lblCardRoleAge.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblCardRoleAge.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblCardRoleAge.ForeColor = Color.FromArgb(52, 211, 153);
+            lblCardRoleAge.BackColor = Color.Transparent;
+            lblCardRoleAge.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblCardRoleAge.ForeColor = Color.FromArgb(16, 185, 129);
             lblCardRoleAge.Location = new Point(16, 70);
             lblCardRoleAge.Name = "lblCardRoleAge";
             lblCardRoleAge.Size = new Size(271, 20);
@@ -737,25 +748,27 @@ namespace QLEsport.Forms
             lblCardRoleAge.Text = "Vị trí: —  •  Tuổi: —";
 
             lblCardTeam.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblCardTeam.BackColor = Color.Transparent;
             lblCardTeam.Font = new Font("Segoe UI", 9F);
-            lblCardTeam.ForeColor = Color.FromArgb(203, 213, 225);
-            lblCardTeam.Location = new Point(16, 98);
+            lblCardTeam.ForeColor = Color.FromArgb(245, 245, 247);
+            lblCardTeam.Location = new Point(16, 96);
             lblCardTeam.Name = "lblCardTeam";
             lblCardTeam.Size = new Size(271, 20);
             lblCardTeam.TabIndex = 3;
             lblCardTeam.Text = "Đội chủ quản: —";
 
             lblCardExtra.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            lblCardExtra.BackColor = Color.Transparent;
             lblCardExtra.Font = new Font("Segoe UI", 8.5F);
-            lblCardExtra.ForeColor = Color.FromArgb(148, 163, 184);
-            lblCardExtra.Location = new Point(16, 124);
+            lblCardExtra.ForeColor = Color.FromArgb(156, 163, 175);
+            lblCardExtra.Location = new Point(16, 122);
             lblCardExtra.Name = "lblCardExtra";
-            lblCardExtra.Size = new Size(271, 56);
+            lblCardExtra.Size = new Size(271, 58);
             lblCardExtra.TabIndex = 4;
             lblCardExtra.Text = "Nhấp vào một dòng trong bảng bên trái để xem thông tin chi tiết và đồng đội.";
 
             // pnlPlayerSpacer
-            pnlPlayerSpacer.BackColor = Color.FromArgb(241, 245, 249);
+            pnlPlayerSpacer.BackColor = Color.FromArgb(11, 11, 15);
             pnlPlayerSpacer.Dock = DockStyle.Right;
             pnlPlayerSpacer.Location = new Point(649, 8);
             pnlPlayerSpacer.Name = "pnlPlayerSpacer";
@@ -763,7 +776,7 @@ namespace QLEsport.Forms
             pnlPlayerSpacer.TabIndex = 1;
 
             // pnlPlayerList (Left)
-            pnlPlayerList.BackColor = Color.White;
+            pnlPlayerList.BackColor = Color.FromArgb(24, 24, 32);
             pnlPlayerList.Controls.Add(dgvPlayers);
             pnlPlayerList.Controls.Add(pnlPlayerFooter);
             pnlPlayerList.Controls.Add(pnlPlayerSearch);
@@ -774,6 +787,7 @@ namespace QLEsport.Forms
             pnlPlayerList.Size = new Size(647, 570);
             pnlPlayerList.TabIndex = 0;
 
+            pnlPlayerSearch.BackColor = Color.FromArgb(24, 24, 32);
             pnlPlayerSearch.Controls.Add(btnExportPlayers);
             pnlPlayerSearch.Controls.Add(btnResetPlayerSearch);
             pnlPlayerSearch.Controls.Add(cboFilterRole);
@@ -787,13 +801,13 @@ namespace QLEsport.Forms
             pnlPlayerSearch.TabIndex = 0;
 
             lblPlayerListTitle.AutoSize = true;
-            lblPlayerListTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblPlayerListTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblPlayerListTitle.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            lblPlayerListTitle.ForeColor = Color.FromArgb(245, 245, 247);
             lblPlayerListTitle.Location = new Point(0, 2);
             lblPlayerListTitle.Name = "lblPlayerListTitle";
-            lblPlayerListTitle.Size = new Size(156, 20);
+            lblPlayerListTitle.Size = new Size(165, 20);
             lblPlayerListTitle.TabIndex = 0;
-            lblPlayerListTitle.Text = "Danh sách Tuyển thủ";
+            lblPlayerListTitle.Text = "DANH SÁCH TUYỂN THỦ";
 
             btnExportPlayers.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnExportPlayers.BackColor = Color.FromArgb(238, 242, 255);
@@ -855,7 +869,7 @@ namespace QLEsport.Forms
             btnResetPlayerSearch.UseVisualStyleBackColor = false;
             btnResetPlayerSearch.Click += btnResetPlayerSearch_Click;
 
-            pnlPlayerFooter.BackColor = Color.FromArgb(248, 250, 252);
+            pnlPlayerFooter.BackColor = Color.FromArgb(18, 18, 24);
             pnlPlayerFooter.Controls.Add(lblPlayerSummary);
             pnlPlayerFooter.Dock = DockStyle.Bottom;
             pnlPlayerFooter.Location = new Point(14, 524);
@@ -866,7 +880,7 @@ namespace QLEsport.Forms
 
             lblPlayerSummary.Dock = DockStyle.Fill;
             lblPlayerSummary.Font = new Font("Segoe UI", 8.5F);
-            lblPlayerSummary.ForeColor = Color.FromArgb(71, 85, 105);
+            lblPlayerSummary.ForeColor = Color.FromArgb(156, 163, 175);
             lblPlayerSummary.Location = new Point(10, 0);
             lblPlayerSummary.Name = "lblPlayerSummary";
             lblPlayerSummary.Size = new Size(599, 32);
@@ -884,10 +898,11 @@ namespace QLEsport.Forms
             // FrmTeamPlayer
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(241, 245, 249);
+            BackColor = Color.FromArgb(11, 11, 15);
             ClientSize = new Size(1006, 622);
             Controls.Add(tabMain);
             Font = new Font("Segoe UI", 9F);
+            ForeColor = Color.FromArgb(245, 245, 247);
             Name = "FrmTeamPlayer";
             Text = "Quản lý Đội tuyển & Tuyển thủ";
             Load += FrmTeamPlayer_Load;
@@ -924,7 +939,7 @@ namespace QLEsport.Forms
 
         #endregion
 
-        private TabControl tabMain = null!;
+        private EsportTabControl tabMain = null!;
         private TabPage tabTeams = null!;
         private Panel pnlTeamList = null!;
         private Panel pnlTeamSearch = null!;

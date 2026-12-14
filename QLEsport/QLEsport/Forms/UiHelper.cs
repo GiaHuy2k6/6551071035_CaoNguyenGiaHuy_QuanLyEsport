@@ -4,66 +4,19 @@ namespace QLEsport.Forms
 {
     internal static class UiHelper
     {
-        public static readonly Color SidebarBg = Color.FromArgb(30, 41, 59);
-        public static readonly Color SidebarActive = Color.FromArgb(79, 70, 229);
-        public static readonly Color SidebarHover = Color.FromArgb(51, 65, 85);
-        public static readonly Color PageBg = Color.FromArgb(241, 245, 249);
-        public static readonly Color TextPrimary = Color.FromArgb(15, 23, 42);
-        public static readonly Color TextSecondary = Color.FromArgb(100, 116, 139);
-        public static readonly Color GridHeaderBg = Color.FromArgb(30, 41, 59);
-        public static readonly Color GridAltRowBg = Color.FromArgb(248, 250, 252);
-        public static readonly Color GridSelectionBg = Color.FromArgb(224, 231, 255);
-        public static readonly Color GridLineColor = Color.FromArgb(226, 232, 240);
+        public static readonly Color SidebarBg = EsportTheme.SurfaceDark;
+        public static readonly Color SidebarActive = EsportTheme.ActiveRedBg;
+        public static readonly Color SidebarHover = EsportTheme.SidebarHover;
+        public static readonly Color PageBg = EsportTheme.MainCanvas;
+        public static readonly Color TextPrimary = EsportTheme.TextPrimary;
+        public static readonly Color TextSecondary = EsportTheme.TextMuted;
+        public static readonly Color GridHeaderBg = EsportTheme.GridHeaderBg;
+        public static readonly Color GridAltRowBg = EsportTheme.CardAltBg;
+        public static readonly Color GridSelectionBg = EsportTheme.GridSelectionBg;
+        public static readonly Color GridLineColor = EsportTheme.GridLine;
 
-        public static void StyleDataGridView(DataGridView dgv, int rowHeight = 34)
-        {
-            dgv.BorderStyle = BorderStyle.None;
-            dgv.BackgroundColor = Color.White;
-            dgv.GridColor = GridLineColor;
-            dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            dgv.EnableHeadersVisualStyles = false;
-            dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            dgv.ColumnHeadersHeight = 38;
-            dgv.RowHeadersVisible = false;
-            dgv.AllowUserToAddRows = false;
-            dgv.AllowUserToDeleteRows = false;
-            dgv.AllowUserToResizeRows = false;
-            dgv.ReadOnly = true;
-            dgv.MultiSelect = false;
-            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgv.RowTemplate.Height = rowHeight;
-
-            dgv.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
-            {
-                BackColor = GridHeaderBg,
-                ForeColor = Color.White,
-                SelectionBackColor = GridHeaderBg,
-                SelectionForeColor = Color.White,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                Alignment = DataGridViewContentAlignment.MiddleLeft,
-                Padding = new Padding(8, 0, 8, 0)
-            };
-
-            dgv.DefaultCellStyle = new DataGridViewCellStyle
-            {
-                BackColor = Color.White,
-                ForeColor = TextPrimary,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Regular),
-                SelectionBackColor = GridSelectionBg,
-                SelectionForeColor = TextPrimary,
-                Padding = new Padding(8, 0, 8, 0)
-            };
-
-            dgv.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle
-            {
-                BackColor = GridAltRowBg,
-                ForeColor = TextPrimary,
-                SelectionBackColor = GridSelectionBg,
-                SelectionForeColor = TextPrimary
-            };
-        }
+        public static void StyleDataGridView(DataGridView dgv, int rowHeight = 36) =>
+            EsportTheme.StyleDataGridView(dgv, rowHeight);
 
         public static void ExportDataGridViewToCsv(DataGridView dgv, string defaultFileName)
         {

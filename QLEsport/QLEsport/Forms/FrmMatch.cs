@@ -12,7 +12,30 @@ namespace QLEsport.Forms
         public FrmMatch()
         {
             InitializeComponent();
-            UiHelper.StyleDataGridView(dgvMatches, 34);
+            ApplyEsportTheme();
+        }
+
+        private void ApplyEsportTheme()
+        {
+            EsportTheme.EnableDoubleBufferingRecursive(this);
+            EsportTheme.StyleDataGridView(dgvMatches, 36);
+            EsportTheme.StyleCardPanel(pnlMatchList);
+            EsportTheme.StyleCardPanel(pnlMatchForm);
+            EsportTheme.StyleCardPanel(pnlMatchPreview, isHero: true);
+            EsportTheme.StyleCardPanel(pnlScoreBox);
+
+            EsportTheme.StylePrimaryButton(btnAddMatch);
+            EsportTheme.StyleSuccessButton(btnUpdateMatch);
+            EsportTheme.StyleOutlineButton(btnDeleteMatch);
+            EsportTheme.StyleSecondaryButton(btnClearMatch);
+            EsportTheme.StyleOutlineButton(btnSwapTeams);
+            EsportTheme.StyleOutlineButton(btnPlusA);
+            EsportTheme.StyleOutlineButton(btnPlusB);
+            EsportTheme.StylePrimaryButton(btnFinishQuick);
+            EsportTheme.StyleOutlineButton(btnExportMatches);
+            EsportTheme.StyleSecondaryButton(btnResetMatchFilter);
+
+            EsportTheme.StyleInputControls(this);
         }
 
         private void FrmMatch_Load(object? sender, EventArgs e)
@@ -74,9 +97,9 @@ namespace QLEsport.Forms
 
             lblPreviewBadge.ForeColor = status switch
             {
-                "Đang đấu" => Color.FromArgb(248, 113, 113),
-                "Đã kết thúc" => Color.FromArgb(52, 211, 153),
-                _ => Color.FromArgb(250, 204, 21)
+                "Đang đấu" => EsportTheme.StatusLive,
+                "Đã kết thúc" => EsportTheme.StatusFinished,
+                _ => EsportTheme.TextMuted
             };
         }
 
@@ -179,24 +202,26 @@ namespace QLEsport.Forms
             if (colName == "Status" && e.Value != null)
             {
                 var status = e.Value.ToString();
-                if (status == "Đã kết thúc")
+                if (status == "Đang đấu")
                 {
-                    e.CellStyle!.ForeColor = Color.FromArgb(21, 128, 61);
+                    e.Value = "ĐANG ĐẤU";
+                    e.CellStyle!.ForeColor = EsportTheme.StatusLive;
                     e.CellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
                 }
-                else if (status == "Đang đấu")
+                else if (status == "Đã kết thúc")
                 {
-                    e.CellStyle!.ForeColor = Color.FromArgb(217, 119, 6);
+                    e.CellStyle!.ForeColor = EsportTheme.StatusFinished;
                     e.CellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
                 }
                 else
                 {
-                    e.CellStyle!.ForeColor = Color.FromArgb(71, 85, 105);
+                    e.CellStyle!.ForeColor = EsportTheme.StatusUpcoming;
                 }
             }
             else if (colName == "ScoreDisplay")
             {
                 e.CellStyle!.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+                e.CellStyle.ForeColor = EsportTheme.TextBright;
             }
         }
 

@@ -77,59 +77,64 @@ namespace QLEsport.Forms
             SuspendLayout();
 
             // pnlMatchForm (Right)
-            pnlMatchForm.BackColor = Color.White;
+            pnlMatchForm.BackColor = Color.FromArgb(24, 24, 32);
             pnlMatchForm.Controls.Add(pnlMatchInputs);
             pnlMatchForm.Controls.Add(pnlMatchPreview);
             pnlMatchForm.Dock = DockStyle.Right;
             pnlMatchForm.Location = new Point(661, 0);
             pnlMatchForm.Name = "pnlMatchForm";
+            pnlMatchForm.Padding = new Padding(1);
             pnlMatchForm.Size = new Size(345, 622);
             pnlMatchForm.TabIndex = 2;
 
             // pnlMatchPreview (Dark Esport Scoreboard Banner at Top)
-            pnlMatchPreview.BackColor = Color.FromArgb(15, 23, 42);
+            pnlMatchPreview.BackColor = Color.FromArgb(22, 17, 20);
             pnlMatchPreview.Controls.Add(lblPreviewInfo);
             pnlMatchPreview.Controls.Add(lblPreviewScore);
             pnlMatchPreview.Controls.Add(lblPreviewBadge);
             pnlMatchPreview.Dock = DockStyle.Top;
-            pnlMatchPreview.Location = new Point(0, 0);
+            pnlMatchPreview.Location = new Point(1, 1);
             pnlMatchPreview.Name = "pnlMatchPreview";
             pnlMatchPreview.Padding = new Padding(14, 12, 14, 12);
-            pnlMatchPreview.Size = new Size(345, 114);
+            pnlMatchPreview.Size = new Size(343, 114);
             pnlMatchPreview.TabIndex = 0;
 
+            lblPreviewBadge.BackColor = Color.Transparent;
             lblPreviewBadge.Dock = DockStyle.Top;
             lblPreviewBadge.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            lblPreviewBadge.ForeColor = Color.FromArgb(250, 204, 21);
+            lblPreviewBadge.ForeColor = Color.FromArgb(255, 42, 59);
             lblPreviewBadge.Location = new Point(14, 12);
             lblPreviewBadge.Name = "lblPreviewBadge";
-            lblPreviewBadge.Size = new Size(317, 18);
+            lblPreviewBadge.Size = new Size(315, 18);
             lblPreviewBadge.TabIndex = 0;
             lblPreviewBadge.Text = "BẢNG TỈ SỐ TRỰC QUAN  •  BO3";
             lblPreviewBadge.TextAlign = ContentAlignment.MiddleCenter;
 
+            lblPreviewScore.BackColor = Color.Transparent;
             lblPreviewScore.Dock = DockStyle.Fill;
             lblPreviewScore.Font = new Font("Segoe UI", 16.5F, FontStyle.Bold);
-            lblPreviewScore.ForeColor = Color.White;
+            lblPreviewScore.ForeColor = Color.FromArgb(248, 249, 250);
             lblPreviewScore.Location = new Point(14, 30);
             lblPreviewScore.Name = "lblPreviewScore";
-            lblPreviewScore.Size = new Size(317, 50);
+            lblPreviewScore.Size = new Size(315, 50);
             lblPreviewScore.TabIndex = 1;
             lblPreviewScore.Text = "TEAM A  0 : 0  TEAM B";
             lblPreviewScore.TextAlign = ContentAlignment.MiddleCenter;
 
+            lblPreviewInfo.BackColor = Color.Transparent;
             lblPreviewInfo.Dock = DockStyle.Bottom;
             lblPreviewInfo.Font = new Font("Segoe UI", 8.5F);
-            lblPreviewInfo.ForeColor = Color.FromArgb(148, 163, 184);
+            lblPreviewInfo.ForeColor = Color.FromArgb(156, 163, 175);
             lblPreviewInfo.Location = new Point(14, 80);
             lblPreviewInfo.Name = "lblPreviewInfo";
-            lblPreviewInfo.Size = new Size(317, 22);
+            lblPreviewInfo.Size = new Size(315, 22);
             lblPreviewInfo.TabIndex = 2;
             lblPreviewInfo.Text = "Chưa đấu";
             lblPreviewInfo.TextAlign = ContentAlignment.MiddleCenter;
 
             // pnlMatchInputs (Fill remaining space)
             pnlMatchInputs.AutoScroll = true;
+            pnlMatchInputs.BackColor = Color.FromArgb(24, 24, 32);
             pnlMatchInputs.Controls.Add(tlpMatchButtons);
             pnlMatchInputs.Controls.Add(tlpQuickScore);
             pnlMatchInputs.Controls.Add(pnlScoreBox);
@@ -152,17 +157,17 @@ namespace QLEsport.Forms
             pnlMatchInputs.TabIndex = 1;
 
             lblMatchFormTitle.AutoSize = true;
-            lblMatchFormTitle.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-            lblMatchFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblMatchFormTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblMatchFormTitle.ForeColor = Color.FromArgb(245, 245, 247);
             lblMatchFormTitle.Location = new Point(16, 12);
             lblMatchFormTitle.Name = "lblMatchFormTitle";
             lblMatchFormTitle.Size = new Size(141, 19);
             lblMatchFormTitle.TabIndex = 0;
-            lblMatchFormTitle.Text = "Thông tin Trận đấu";
+            lblMatchFormTitle.Text = "THÔNG TIN TRẬN ĐẤU";
 
             lblTeamA.AutoSize = true;
             lblTeamA.Font = new Font("Segoe UI", 9F);
-            lblTeamA.ForeColor = Color.FromArgb(51, 65, 85);
+            lblTeamA.ForeColor = Color.FromArgb(156, 163, 175);
             lblTeamA.Location = new Point(16, 38);
             lblTeamA.Name = "lblTeamA";
             lblTeamA.Size = new Size(58, 15);
@@ -196,7 +201,7 @@ namespace QLEsport.Forms
 
             lblTeamB.AutoSize = true;
             lblTeamB.Font = new Font("Segoe UI", 9F);
-            lblTeamB.ForeColor = Color.FromArgb(51, 65, 85);
+            lblTeamB.ForeColor = Color.FromArgb(156, 163, 175);
             lblTeamB.Location = new Point(16, 86);
             lblTeamB.Name = "lblTeamB";
             lblTeamB.Size = new Size(57, 15);
@@ -215,7 +220,7 @@ namespace QLEsport.Forms
 
             lblMatchDate.AutoSize = true;
             lblMatchDate.Font = new Font("Segoe UI", 9F);
-            lblMatchDate.ForeColor = Color.FromArgb(51, 65, 85);
+            lblMatchDate.ForeColor = Color.FromArgb(156, 163, 175);
             lblMatchDate.Location = new Point(16, 136);
             lblMatchDate.Name = "lblMatchDate";
             lblMatchDate.Size = new Size(99, 15);
@@ -234,7 +239,7 @@ namespace QLEsport.Forms
 
             lblFormat.AutoSize = true;
             lblFormat.Font = new Font("Segoe UI", 9F);
-            lblFormat.ForeColor = Color.FromArgb(51, 65, 85);
+            lblFormat.ForeColor = Color.FromArgb(156, 163, 175);
             lblFormat.Location = new Point(16, 186);
             lblFormat.Name = "lblFormat";
             lblFormat.Size = new Size(56, 15);
@@ -253,7 +258,7 @@ namespace QLEsport.Forms
 
             lblStatus.AutoSize = true;
             lblStatus.Font = new Font("Segoe UI", 9F);
-            lblStatus.ForeColor = Color.FromArgb(51, 65, 85);
+            lblStatus.ForeColor = Color.FromArgb(156, 163, 175);
             lblStatus.Location = new Point(150, 186);
             lblStatus.Name = "lblStatus";
             lblStatus.Size = new Size(64, 15);
@@ -273,8 +278,8 @@ namespace QLEsport.Forms
 
             // pnlScoreBox
             pnlScoreBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            pnlScoreBox.BackColor = Color.FromArgb(248, 250, 252);
-            pnlScoreBox.BorderStyle = BorderStyle.FixedSingle;
+            pnlScoreBox.BackColor = Color.FromArgb(18, 18, 24);
+            pnlScoreBox.BorderStyle = BorderStyle.None;
             pnlScoreBox.Controls.Add(numScoreB);
             pnlScoreBox.Controls.Add(lblScoreSep);
             pnlScoreBox.Controls.Add(numScoreA);
@@ -286,12 +291,12 @@ namespace QLEsport.Forms
 
             lblScoreTitle.AutoSize = true;
             lblScoreTitle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblScoreTitle.ForeColor = Color.FromArgb(71, 85, 105);
+            lblScoreTitle.ForeColor = Color.FromArgb(156, 163, 175);
             lblScoreTitle.Location = new Point(92, 8);
             lblScoreTitle.Name = "lblScoreTitle";
             lblScoreTitle.Size = new Size(125, 15);
             lblScoreTitle.TabIndex = 0;
-            lblScoreTitle.Text = "Tỉ số (Đội A  :  Đội B)";
+            lblScoreTitle.Text = "TỈ SỐ (ĐỘI A  :  ĐỘI B)";
 
             numScoreA.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             numScoreA.Location = new Point(44, 32);
@@ -304,7 +309,7 @@ namespace QLEsport.Forms
 
             lblScoreSep.AutoSize = true;
             lblScoreSep.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            lblScoreSep.ForeColor = Color.FromArgb(15, 23, 42);
+            lblScoreSep.ForeColor = Color.FromArgb(229, 9, 20);
             lblScoreSep.Location = new Point(147, 32);
             lblScoreSep.Name = "lblScoreSep";
             lblScoreSep.Size = new Size(17, 25);
@@ -452,7 +457,7 @@ namespace QLEsport.Forms
             btnClearMatch.Click += btnClearMatch_Click;
 
             // pnlMatchSpacer
-            pnlMatchSpacer.BackColor = Color.FromArgb(241, 245, 249);
+            pnlMatchSpacer.BackColor = Color.FromArgb(11, 11, 15);
             pnlMatchSpacer.Dock = DockStyle.Right;
             pnlMatchSpacer.Location = new Point(649, 0);
             pnlMatchSpacer.Name = "pnlMatchSpacer";
@@ -460,7 +465,7 @@ namespace QLEsport.Forms
             pnlMatchSpacer.TabIndex = 1;
 
             // pnlMatchList (Left)
-            pnlMatchList.BackColor = Color.White;
+            pnlMatchList.BackColor = Color.FromArgb(24, 24, 32);
             pnlMatchList.Controls.Add(dgvMatches);
             pnlMatchList.Controls.Add(pnlMatchFooter);
             pnlMatchList.Controls.Add(pnlMatchFilter);
@@ -471,6 +476,7 @@ namespace QLEsport.Forms
             pnlMatchList.Size = new Size(649, 622);
             pnlMatchList.TabIndex = 0;
 
+            pnlMatchFilter.BackColor = Color.FromArgb(24, 24, 32);
             pnlMatchFilter.Controls.Add(btnExportMatches);
             pnlMatchFilter.Controls.Add(btnResetMatchFilter);
             pnlMatchFilter.Controls.Add(cboFilterFormat);
@@ -484,13 +490,13 @@ namespace QLEsport.Forms
             pnlMatchFilter.TabIndex = 0;
 
             lblMatchListTitle.AutoSize = true;
-            lblMatchListTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblMatchListTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblMatchListTitle.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            lblMatchListTitle.ForeColor = Color.FromArgb(245, 245, 247);
             lblMatchListTitle.Location = new Point(0, 2);
             lblMatchListTitle.Name = "lblMatchListTitle";
             lblMatchListTitle.Size = new Size(216, 20);
             lblMatchListTitle.TabIndex = 0;
-            lblMatchListTitle.Text = "Danh sách Lịch thi đấu & Kết quả";
+            lblMatchListTitle.Text = "DANH SÁCH LỊCH THI ĐẤU & KẾT QUẢ";
             lblMatchListTitle.UseMnemonic = false;
 
             btnExportMatches.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -555,7 +561,7 @@ namespace QLEsport.Forms
             btnResetMatchFilter.UseVisualStyleBackColor = false;
             btnResetMatchFilter.Click += btnResetMatchFilter_Click;
 
-            pnlMatchFooter.BackColor = Color.FromArgb(248, 250, 252);
+            pnlMatchFooter.BackColor = Color.FromArgb(18, 18, 24);
             pnlMatchFooter.Controls.Add(lblMatchSummary);
             pnlMatchFooter.Dock = DockStyle.Bottom;
             pnlMatchFooter.Location = new Point(14, 576);
@@ -566,7 +572,7 @@ namespace QLEsport.Forms
 
             lblMatchSummary.Dock = DockStyle.Fill;
             lblMatchSummary.Font = new Font("Segoe UI", 8.5F);
-            lblMatchSummary.ForeColor = Color.FromArgb(71, 85, 105);
+            lblMatchSummary.ForeColor = Color.FromArgb(156, 163, 175);
             lblMatchSummary.Location = new Point(10, 0);
             lblMatchSummary.Name = "lblMatchSummary";
             lblMatchSummary.Size = new Size(601, 32);
@@ -585,12 +591,13 @@ namespace QLEsport.Forms
             // FrmMatch
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(241, 245, 249);
+            BackColor = Color.FromArgb(11, 11, 15);
             ClientSize = new Size(1006, 622);
             Controls.Add(pnlMatchList);
             Controls.Add(pnlMatchSpacer);
             Controls.Add(pnlMatchForm);
             Font = new Font("Segoe UI", 9F);
+            ForeColor = Color.FromArgb(245, 245, 247);
             Name = "FrmMatch";
             Text = "Quản lý Lịch thi đấu & Kết quả";
             Load += FrmMatch_Load;

@@ -20,9 +20,37 @@ namespace QLEsport.Forms
         public FrmTeamPlayer()
         {
             InitializeComponent();
-            UiHelper.StyleDataGridView(dgvTeams, 34);
-            UiHelper.StyleDataGridView(dgvTeamRoster, 30);
-            UiHelper.StyleDataGridView(dgvPlayers, 34);
+            ApplyEsportTheme();
+        }
+
+        private void ApplyEsportTheme()
+        {
+            EsportTheme.EnableDoubleBufferingRecursive(this);
+            EsportTheme.StyleDataGridView(dgvTeams, 36);
+            EsportTheme.StyleDataGridView(dgvTeamRoster, 32);
+            EsportTheme.StyleDataGridView(dgvPlayers, 36);
+
+            EsportTheme.StyleCardPanel(pnlTeamList);
+            EsportTheme.StyleCardPanel(pnlTeamForm);
+            EsportTheme.StyleCardPanel(pnlPlayerList);
+            EsportTheme.StyleCardPanel(pnlPlayerForm);
+            EsportTheme.StyleCardPanel(pnlPlayerCard, isHero: true);
+
+            EsportTheme.StylePrimaryButton(btnAddTeam);
+            EsportTheme.StyleSuccessButton(btnUpdateTeam);
+            EsportTheme.StyleOutlineButton(btnDeleteTeam);
+            EsportTheme.StyleSecondaryButton(btnClearTeam);
+            EsportTheme.StyleOutlineButton(btnExportTeams);
+            EsportTheme.StyleSecondaryButton(btnResetTeamSearch);
+
+            EsportTheme.StylePrimaryButton(btnAddPlayer);
+            EsportTheme.StyleSuccessButton(btnUpdatePlayer);
+            EsportTheme.StyleOutlineButton(btnDeletePlayer);
+            EsportTheme.StyleSecondaryButton(btnClearPlayer);
+            EsportTheme.StyleOutlineButton(btnExportPlayers);
+            EsportTheme.StyleSecondaryButton(btnResetPlayerSearch);
+
+            EsportTheme.StyleInputControls(this);
         }
 
         private void FrmTeamPlayer_Load(object? sender, EventArgs e)

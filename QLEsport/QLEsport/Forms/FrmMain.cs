@@ -7,13 +7,76 @@ namespace QLEsport.Forms
     public partial class FrmMain : Form
     {
         private Form? _activeChildForm;
+        private Button? _activeNavButton;
         private List<(string Role, int Count)> _roleDistribution = [];
 
         public FrmMain()
         {
             InitializeComponent();
-            UiHelper.StyleDataGridView(dgvRecentMatches, 32);
-            UiHelper.StyleDataGridView(dgvTopTeams, 32);
+            ApplyEsportTheme();
+        }
+
+        private void ApplyEsportTheme()
+        {
+            EsportTheme.ApplyDarkTitleBar(this);
+            EsportTheme.EnableDoubleBufferingRecursive(this);
+
+            EsportTheme.StyleDataGridView(dgvRecentMatches, 38);
+            EsportTheme.StyleDataGridView(dgvTopTeams, 38);
+            EsportTheme.StyleCardPanel(pnlRecentMatches);
+            EsportTheme.StyleCardPanel(pnlTopTeams);
+            EsportTheme.StyleCardPanel(pnlRoleChartCard);
+            EsportTheme.StyleCardPanel(pnlSpotlight, isHero: true);
+            EsportTheme.StyleOutlineButton(btnManageMatches);
+            EsportTheme.StyleOutlineButton(btnViewFullRanking);
+            EsportTheme.StylePrimaryButton(btnSpotlightAction);
+            EsportTheme.StyleStatusStrip(statusStripMain);
+
+            var logo = EsportTheme.EsportLogo;
+            if (logo != null)
+            {
+                picBrandLogo.Image = logo;
+                kpiTeams.WatermarkImage = logo;
+                kpiPlayers.WatermarkImage = logo;
+                kpiMatches.WatermarkImage = logo;
+                kpiFinished.WatermarkImage = logo;
+            }
+
+            Button[] navButtons = [btnNavDashboard, btnNavTeamPlayer, btnNavMatch, btnNavRanking];
+            foreach (var btn in navButtons)
+            {
+                btn.Paint += NavButton_Paint;
+                btn.MouseEnter += SidebarButton_MouseEnter;
+                btn.MouseLeave += SidebarButton_MouseLeave;
+            }
+
+            Button[] toolButtons = [btnQuickRefresh, btnSeedSample, btnAbout];
+            foreach (var btn in toolButtons)
+            {
+                btn.MouseEnter += SidebarButton_MouseEnter;
+                btn.MouseLeave += SidebarButton_MouseLeave;
+            }
+        }
+
+        private void NavButton_Paint(object? sender, PaintEventArgs e)
+        {
+            if (sender is not Button btn || btn != _activeNavButton) return;
+            using var barBrush = new SolidBrush(EsportTheme.PrimaryRed);
+            e.Graphics.FillRectangle(barBrush, 0, 0, 4, btn.Height);
+        }
+
+        private void SidebarButton_MouseEnter(object? sender, EventArgs e)
+        {
+            if (sender is not Button btn || btn == _activeNavButton) return;
+            btn.BackColor = EsportTheme.SidebarHover;
+            btn.ForeColor = EsportTheme.TextPrimary;
+        }
+
+        private void SidebarButton_MouseLeave(object? sender, EventArgs e)
+        {
+            if (sender is not Button btn || btn == _activeNavButton) return;
+            btn.BackColor = EsportTheme.SurfaceDark;
+            btn.ForeColor = EsportTheme.TextMuted;
         }
 
         private void FrmMain_Load(object? sender, EventArgs e)
@@ -24,13 +87,15 @@ namespace QLEsport.Forms
 
         private void SetActiveNavButton(Button activeButton)
         {
+            _activeNavButton = activeButton;
             Button[] navButtons = [btnNavDashboard, btnNavTeamPlayer, btnNavMatch, btnNavRanking];
             foreach (var btn in navButtons)
             {
                 bool isActive = btn == activeButton;
-                btn.BackColor = isActive ? UiHelper.SidebarActive : UiHelper.SidebarBg;
-                btn.ForeColor = isActive ? Color.White : Color.FromArgb(203, 213, 225);
-                btn.Font = new Font("Segoe UI", 10F, isActive ? FontStyle.Bold : FontStyle.Regular);
+                btn.BackColor = isActive ? EsportTheme.ActiveRedBg : EsportTheme.SurfaceDark;
+                btn.ForeColor = isActive ? EsportTheme.TextPrimary : EsportTheme.TextMuted;
+                btn.Font = new Font("Segoe UI", 9.5F, isActive ? FontStyle.Bold : FontStyle.Regular);
+                btn.Invalidate();
             }
         }
 
@@ -55,7 +120,7 @@ namespace QLEsport.Forms
             childForm.FormBorderStyle = FormBorderStyle.None;
             childForm.Dock = DockStyle.Fill;
 
-            lblPageTitle.Text = pageTitle;
+            lblPageTitle.Text = pageTitle.ToUpperInvariant();
             SetActiveNavButton(navButton);
 
             pnlContent.Controls.Add(childForm);
@@ -69,7 +134,7 @@ namespace QLEsport.Forms
             CloseActiveChildForm();
             pnlDashboard.Visible = true;
             pnlDashboard.BringToFront();
-            lblPageTitle.Text = "Tổng quan giải đấu";
+            lblPageTitle.Text = "TỔNG QUAN GIẢI ĐẤU";
             SetActiveNavButton(btnNavDashboard);
             LoadDashboardData();
         }
@@ -103,17 +168,20 @@ namespace QLEsport.Forms
             double avgPlayers = teams.Count > 0 ? (double)players.Count / teams.Count : 0;
             double progress = matches.Count > 0 ? (double)finishedMatches.Count / matches.Count * 100.0 : 0;
 
-            lblStatTeamsValue.Text = teams.Count.ToString();
-            lblStatTeamsSub.Text = $"{regionCount} khu vực tham gia";
+            // Bind 4 EsportKpiCard Tactical HUD cards
+            kpiTeams.Value = teams.Count.ToString();
+            kpiTeams.Subtitle = $"{regionCount} KHU VỰC THAM GIA";
 
-            lblStatPlayersValue.Text = players.Count.ToString();
-            lblStatPlayersSub.Text = $"Trung bình {avgPlayers:0.0} tuyển thủ/đội";
+            kpiPlayers.Value = players.Count.ToString();
+            kpiPlayers.Subtitle = $"TB {avgPlayers:0.0} TUYỂN THỦ / ĐỘI";
 
-            lblStatMatchesValue.Text = matches.Count.ToString();
-            lblStatMatchesSub.Text = $"{liveCount} đang đấu • {upcomingCount} sắp đấu";
+            kpiMatches.Value = matches.Count.ToString();
+            kpiMatches.LiveHighlightText = $"● {liveCount} ĐANG ĐẤU";
+            kpiMatches.Subtitle = $"• {upcomingCount} SẮP ĐẤU";
 
-            lblStatFinishedValue.Text = finishedMatches.Count.ToString();
-            lblStatFinishedSub.Text = $"{progress:0.#}% tiến độ giải đấu";
+            kpiFinished.Value = finishedMatches.Count.ToString();
+            kpiFinished.Subtitle = $"{progress:0.#}% TIẾN ĐỘ GIẢI ĐẤU";
+            kpiFinished.ProgressValue = (float)progress;
 
             lblStatusSummary.Text = $"Đội tuyển: {teams.Count}  |  Tuyển thủ: {players.Count}  |  Trận đấu: {matches.Count}";
 
@@ -131,11 +199,11 @@ namespace QLEsport.Forms
 
             if (dgvRecentMatches.Columns.Count > 0)
             {
-                dgvRecentMatches.Columns["NgayDau"]!.HeaderText = "Thời gian";
-                dgvRecentMatches.Columns["CapDau"]!.HeaderText = "Cặp đấu";
-                dgvRecentMatches.Columns["TheThuc"]!.HeaderText = "Thể thức";
-                dgvRecentMatches.Columns["TiSo"]!.HeaderText = "Tỉ số";
-                dgvRecentMatches.Columns["TrangThai"]!.HeaderText = "Trạng thái";
+                dgvRecentMatches.Columns["NgayDau"]!.HeaderText = "THỜI GIAN";
+                dgvRecentMatches.Columns["CapDau"]!.HeaderText = "CẶP ĐẤU";
+                dgvRecentMatches.Columns["TheThuc"]!.HeaderText = "THỂ THỨC";
+                dgvRecentMatches.Columns["TiSo"]!.HeaderText = "TỈ SỐ";
+                dgvRecentMatches.Columns["TrangThai"]!.HeaderText = "TRẠNG THÁI";
 
                 dgvRecentMatches.Columns["NgayDau"]!.FillWeight = 22;
                 dgvRecentMatches.Columns["CapDau"]!.FillWeight = 32;
@@ -194,10 +262,10 @@ namespace QLEsport.Forms
 
             if (dgvTopTeams.Columns.Count > 0)
             {
-                dgvTopTeams.Columns["Hang"]!.HeaderText = "Hạng";
-                dgvTopTeams.Columns["DoiTuyen"]!.HeaderText = "Đội tuyển";
+                dgvTopTeams.Columns["Hang"]!.HeaderText = "HẠNG";
+                dgvTopTeams.Columns["DoiTuyen"]!.HeaderText = "ĐỘI TUYỂN";
                 dgvTopTeams.Columns["ThangThua"]!.HeaderText = "T - B";
-                dgvTopTeams.Columns["Diem"]!.HeaderText = "Điểm";
+                dgvTopTeams.Columns["Diem"]!.HeaderText = "ĐIỂM";
 
                 dgvTopTeams.Columns["Hang"]!.FillWeight = 16;
                 dgvTopTeams.Columns["DoiTuyen"]!.FillWeight = 48;
@@ -208,7 +276,7 @@ namespace QLEsport.Forms
                 dgvTopTeams.Columns["Diem"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
 
-            // Spotlight match: prioritize Live -> Nearest Upcoming -> Latest Finished
+            // Hero Spotlight match: prioritize Live -> Nearest Upcoming -> Latest Finished
             var spotlight = matches.FirstOrDefault(m => m.Status == "Đang đấu")
                 ?? matches.Where(m => m.Status == "Chưa đấu").OrderBy(m => m.MatchDate).FirstOrDefault()
                 ?? matches.FirstOrDefault();
@@ -221,19 +289,19 @@ namespace QLEsport.Forms
                 if (spotlight.Status == "Đang đấu")
                 {
                     lblSpotlightBadge.Text = "● ĐANG DIỄN RA TRỰC TIẾP";
-                    lblSpotlightBadge.ForeColor = Color.FromArgb(248, 113, 113);
+                    lblSpotlightBadge.ForeColor = EsportTheme.StatusLive;
                     lblSpotlightMatchup.Text = $"{teamA}   {spotlight.ScoreA} - {spotlight.ScoreB}   {teamB}";
                 }
                 else if (spotlight.Status == "Chưa đấu")
                 {
                     lblSpotlightBadge.Text = "★ TRẬN ĐẤU TIÊU ĐIỂM SẮP TỚI";
-                    lblSpotlightBadge.ForeColor = Color.FromArgb(250, 204, 21);
-                    lblSpotlightMatchup.Text = $"{teamA}   vs   {teamB}";
+                    lblSpotlightBadge.ForeColor = EsportTheme.PrimaryRedHover;
+                    lblSpotlightMatchup.Text = $"{teamA}   VS   {teamB}";
                 }
                 else
                 {
                     lblSpotlightBadge.Text = "✓ KẾT QUẢ GẦN NHẤT";
-                    lblSpotlightBadge.ForeColor = Color.FromArgb(52, 211, 153);
+                    lblSpotlightBadge.ForeColor = EsportTheme.StatusFinished;
                     lblSpotlightMatchup.Text = $"{teamA}   {spotlight.ScoreA} - {spotlight.ScoreB}   {teamB}";
                 }
 
@@ -242,11 +310,12 @@ namespace QLEsport.Forms
             else
             {
                 lblSpotlightBadge.Text = "TRẬN ĐẤU TIÊU ĐIỂM";
+                lblSpotlightBadge.ForeColor = EsportTheme.PrimaryRedHover;
                 lblSpotlightMatchup.Text = "Chưa có lịch thi đấu nào";
                 lblSpotlightMeta.Text = "Nhấn Cập nhật tỉ số để tạo cặp đấu mới.";
             }
 
-            // Role distribution chart
+            // Role distribution chart (monochrome red Esport ramp)
             _roleDistribution = players
                 .GroupBy(p => string.IsNullOrWhiteSpace(p.Role) ? "Khác" : p.Role)
                 .Select(g => (Role: g.Key, Count: g.Count()))
@@ -266,20 +335,43 @@ namespace QLEsport.Forms
             if (colName == "TrangThai" && e.Value != null)
             {
                 var status = e.Value.ToString();
-                if (status == "Đã kết thúc")
+                if (status == "Đang đấu")
                 {
-                    e.CellStyle!.ForeColor = Color.FromArgb(21, 128, 61);
+                    e.Value = "ĐANG ĐẤU";
+                    e.CellStyle!.ForeColor = EsportTheme.StatusLive;
                     e.CellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
                 }
-                else if (status == "Đang đấu")
+                else if (status == "Đã kết thúc")
                 {
-                    e.CellStyle!.ForeColor = Color.FromArgb(217, 119, 6);
+                    e.CellStyle!.ForeColor = EsportTheme.StatusFinished;
                     e.CellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                }
+                else
+                {
+                    e.CellStyle!.ForeColor = EsportTheme.StatusUpcoming;
                 }
             }
             else if (colName == "TiSo")
             {
                 e.CellStyle!.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+                e.CellStyle.ForeColor = EsportTheme.TextBright;
+            }
+        }
+
+        private void dgvTopTeams_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            var colName = dgvTopTeams.Columns[e.ColumnIndex].Name;
+            if (colName == "Hang" && e.RowIndex == 0)
+            {
+                e.CellStyle!.ForeColor = EsportTheme.PrimaryRedHover;
+                e.CellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            }
+            else if (colName == "Diem")
+            {
+                e.CellStyle!.ForeColor = EsportTheme.TextBright;
+                e.CellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             }
         }
 
@@ -291,47 +383,40 @@ namespace QLEsport.Forms
             if (_roleDistribution.Count == 0)
             {
                 using var emptyFont = new Font("Segoe UI", 9.5F);
-                using var emptyBrush = new SolidBrush(UiHelper.TextSecondary);
+                using var emptyBrush = new SolidBrush(EsportTheme.TextMuted);
                 g.DrawString("Chưa có dữ liệu tuyển thủ.", emptyFont, emptyBrush, 4, 24);
                 return;
             }
 
-            Color[] barColors =
-            [
-                Color.FromArgb(79, 70, 229),
-                Color.FromArgb(16, 185, 129),
-                Color.FromArgb(245, 158, 11),
-                Color.FromArgb(59, 130, 246),
-                Color.FromArgb(236, 72, 153)
-            ];
-
             int maxCount = Math.Max(1, _roleDistribution.Max(x => x.Count));
             int rowCount = _roleDistribution.Count;
             int rowHeight = Math.Max(18, pnlRoleChart.Height / Math.Max(rowCount, 1));
-            int labelWidth = 74;
-            int valueWidth = 36;
+            int labelWidth = 72;
+            int valueWidth = 34;
             int barMaxWidth = Math.Max(40, pnlRoleChart.Width - labelWidth - valueWidth - 12);
 
             using var labelFont = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             using var valueFont = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            using var textBrush = new SolidBrush(UiHelper.TextPrimary);
-            using var trackBrush = new SolidBrush(Color.FromArgb(241, 245, 249));
+            using var labelBrush = new SolidBrush(EsportTheme.TextMuted);
+            using var valueBrush = new SolidBrush(EsportTheme.TextPrimary);
+            using var trackBrush = new SolidBrush(EsportTheme.GridLine);
 
             for (int i = 0; i < rowCount; i++)
             {
                 var (role, count) = _roleDistribution[i];
                 int y = i * rowHeight + 2;
-                int barHeight = Math.Min(13, Math.Max(9, rowHeight - 8));
+                int barHeight = Math.Min(11, Math.Max(8, rowHeight - 9));
                 int barY = y + (rowHeight - barHeight) / 2 - 2;
 
-                g.DrawString(role, labelFont, textBrush, 0, barY - 2);
+                g.DrawString(role, labelFont, labelBrush, 0, barY - 2);
                 g.FillRectangle(trackBrush, labelWidth, barY, barMaxWidth, barHeight);
 
                 int fillWidth = (int)Math.Round((double)count / maxCount * barMaxWidth);
-                using var fillBrush = new SolidBrush(barColors[i % barColors.Length]);
+                Color barColor = EsportTheme.RedChartRamp[i % EsportTheme.RedChartRamp.Length];
+                using var fillBrush = new SolidBrush(barColor);
                 g.FillRectangle(fillBrush, labelWidth, barY, Math.Max(6, fillWidth), barHeight);
 
-                g.DrawString(count.ToString(), valueFont, textBrush, labelWidth + barMaxWidth + 8, barY - 2);
+                g.DrawString(count.ToString(), valueFont, valueBrush, labelWidth + barMaxWidth + 8, barY - 2);
             }
         }
 
@@ -383,6 +468,7 @@ namespace QLEsport.Forms
                 "Esport Gaming — Hệ thống Quản lý Giải đấu Esport\n\n" +
                 "• Sinh viên thực hiện: Cao Nguyễn Gia Huy\n" +
                 "• MSSV: 6551071035\n" +
+                "• Giao diện: Dark Mode Tactical Esport (Đen Carbon - Đỏ)\n" +
                 "• Công nghệ: C# Windows Forms (.NET 10) + SQLite EF Core\n" +
                 $"• File CSDL: {AppDbContext.DbPath}",
                 "Thông tin ứng dụng");

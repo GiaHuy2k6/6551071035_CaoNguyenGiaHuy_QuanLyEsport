@@ -20,15 +20,92 @@ namespace QLEsport.Forms
         public FrmTeamPlayer()
         {
             InitializeComponent();
-            UiHelper.StyleDataGridView(dgvTeams);
-            UiHelper.StyleDataGridView(dgvPlayers);
+            UiHelper.StyleDataGridView(dgvTeams, 34);
+            UiHelper.StyleDataGridView(dgvTeamRoster, 30);
+            UiHelper.StyleDataGridView(dgvPlayers, 34);
         }
 
         private void FrmTeamPlayer_Load(object? sender, EventArgs e)
         {
+            LoadFilterDropdowns();
             LoadTeams();
-            LoadTeamDropdowns();
             LoadPlayers();
+        }
+
+        // ==================== FILTERS ====================
+
+        private void LoadFilterDropdowns()
+        {
+            _isLoadingCombo = true;
+            try
+            {
+                using var db = new AppDbContext();
+                var teams = db.Teams.AsNoTracking().OrderBy(t => t.TeamName).ToList();
+
+                // Region filter for Teams
+                var prevRegion = cboFilterTeamRegion.SelectedItem?.ToString();
+                var regions = teams
+                    .Select(t => t.Region)
+                    .Where(r => !string.IsNullOrWhiteSpace(r))
+                    .Distinct()
+                    .OrderBy(r => r)
+                    .ToList();
+
+                cboFilterTeamRegion.Items.Clear();
+                cboFilterTeamRegion.Items.Add("-- Tất cả khu vực --");
+                foreach (var r in regions) cboFilterTeamRegion.Items.Add(r);
+                cboFilterTeamRegion.SelectedIndex = !string.IsNullOrEmpty(prevRegion) && cboFilterTeamRegion.Items.Contains(prevRegion)
+                    ? cboFilterTeamRegion.Items.IndexOf(prevRegion)
+                    : 0;
+
+                // Role filter for Players
+                var prevRole = cboFilterRole.SelectedItem?.ToString();
+                var roles = db.Players
+                    .AsNoTracking()
+                    .Select(p => p.Role)
+                    .Where(r => !string.IsNullOrWhiteSpace(r))
+                    .Distinct()
+                    .OrderBy(r => r)
+                    .ToList();
+
+                cboFilterRole.Items.Clear();
+                cboFilterRole.Items.Add("-- Tất cả vị trí --");
+                foreach (var r in roles) cboFilterRole.Items.Add(r);
+                cboFilterRole.SelectedIndex = !string.IsNullOrEmpty(prevRole) && cboFilterRole.Items.Contains(prevRole)
+                    ? cboFilterRole.Items.IndexOf(prevRole)
+                    : 0;
+
+                // Team filter & assignment dropdowns
+                var filterItems = new List<TeamDropdownItem>
+                {
+                    new() { TeamId = null, DisplayName = "-- Tất cả đội --" }
+                };
+                filterItems.AddRange(teams.Select(t => new TeamDropdownItem
+                {
+                    TeamId = t.TeamId,
+                    DisplayName = t.ToString()
+                }));
+                cboFilterTeam.DataSource = filterItems;
+                cboFilterTeam.DisplayMember = nameof(TeamDropdownItem.DisplayName);
+                cboFilterTeam.ValueMember = nameof(TeamDropdownItem.TeamId);
+
+                var assignItems = new List<TeamDropdownItem>
+                {
+                    new() { TeamId = null, DisplayName = "(Chưa có đội)" }
+                };
+                assignItems.AddRange(teams.Select(t => new TeamDropdownItem
+                {
+                    TeamId = t.TeamId,
+                    DisplayName = t.ToString()
+                }));
+                cboPlayerTeam.DataSource = assignItems;
+                cboPlayerTeam.DisplayMember = nameof(TeamDropdownItem.DisplayName);
+                cboPlayerTeam.ValueMember = nameof(TeamDropdownItem.TeamId);
+            }
+            finally
+            {
+                _isLoadingCombo = false;
+            }
         }
 
         // ==================== TEAMS ====================
@@ -37,11 +114,22 @@ namespace QLEsport.Forms
         {
             using var db = new AppDbContext();
             var keyword = txtSearchTeam.Text.Trim().ToLower();
+            var regionFilter = cboFilterTeamRegion.SelectedIndex > 0
+                ? cboFilterTeamRegion.SelectedItem?.ToString()
+                : null;
+
+            int totalTeams = db.Teams.AsNoTracking().Count();
+            int totalPlayers = db.Players.AsNoTracking().Count();
 
             var query = db.Teams
                 .Include(t => t.Players)
                 .AsNoTracking()
                 .AsQueryable();
+
+            if (!string.IsNullOrEmpty(regionFilter))
+            {
+                query = query.Where(t => t.Region == regionFilter);
+            }
 
             if (!string.IsNullOrEmpty(keyword))
             {
@@ -66,6 +154,7 @@ namespace QLEsport.Forms
                 .ToList();
 
             dgvTeams.DataSource = list;
+            lblTeamSummary.Text = $"Hiển thị {list.Count} / {totalTeams} đội tuyển  •  Tổng số tuyển thủ toàn giải: {totalPlayers}";
 
             if (dgvTeams.Columns.Count > 0)
             {
@@ -74,14 +163,61 @@ namespace QLEsport.Forms
                 dgvTeams.Columns["Tag"]!.HeaderText = "Viết tắt";
                 dgvTeams.Columns["Region"]!.HeaderText = "Khu vực";
                 dgvTeams.Columns["Coach"]!.HeaderText = "Huấn luyện viên";
-                dgvTeams.Columns["PlayerCount"]!.HeaderText = "Tuyển thủ";
+                dgvTeams.Columns["PlayerCount"]!.HeaderText = "Thành viên";
 
-                dgvTeams.Columns["TeamId"]!.FillWeight = 10;
-                dgvTeams.Columns["TeamName"]!.FillWeight = 32;
-                dgvTeams.Columns["Tag"]!.FillWeight = 14;
-                dgvTeams.Columns["Region"]!.FillWeight = 14;
-                dgvTeams.Columns["Coach"]!.FillWeight = 18;
-                dgvTeams.Columns["PlayerCount"]!.FillWeight = 12;
+                dgvTeams.Columns["TeamId"]!.FillWeight = 9;
+                dgvTeams.Columns["TeamName"]!.FillWeight = 31;
+                dgvTeams.Columns["Tag"]!.FillWeight = 13;
+                dgvTeams.Columns["Region"]!.FillWeight = 13;
+                dgvTeams.Columns["Coach"]!.FillWeight = 20;
+                dgvTeams.Columns["PlayerCount"]!.FillWeight = 14;
+                dgvTeams.Columns["PlayerCount"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            }
+
+            if (_selectedTeamId.HasValue)
+            {
+                LoadSelectedTeamRoster(_selectedTeamId.Value, txtTeamName.Text);
+            }
+            else if (list.Count > 0)
+            {
+                LoadSelectedTeamRoster(list[0].TeamId, list[0].TeamName);
+            }
+            else
+            {
+                dgvTeamRoster.DataSource = null;
+                lblTeamRosterTitle.Text = "Đội hình hiện tại";
+            }
+        }
+
+        private void LoadSelectedTeamRoster(int teamId, string teamName)
+        {
+            using var db = new AppDbContext();
+            var roster = db.Players
+                .AsNoTracking()
+                .Where(p => p.TeamId == teamId)
+                .OrderBy(p => p.Role)
+                .ThenBy(p => p.IGN)
+                .Select(p => new
+                {
+                    p.IGN,
+                    p.Role,
+                    p.Age
+                })
+                .ToList();
+
+            lblTeamRosterTitle.Text = $"Đội hình {teamName} ({roster.Count} tuyển thủ)";
+            dgvTeamRoster.DataSource = roster;
+
+            if (dgvTeamRoster.Columns.Count > 0)
+            {
+                dgvTeamRoster.Columns["IGN"]!.HeaderText = "IGN";
+                dgvTeamRoster.Columns["Role"]!.HeaderText = "Vị trí";
+                dgvTeamRoster.Columns["Age"]!.HeaderText = "Tuổi";
+
+                dgvTeamRoster.Columns["IGN"]!.FillWeight = 44;
+                dgvTeamRoster.Columns["Role"]!.FillWeight = 34;
+                dgvTeamRoster.Columns["Age"]!.FillWeight = 22;
+                dgvTeamRoster.Columns["Age"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
         }
 
@@ -102,10 +238,13 @@ namespace QLEsport.Forms
 
             var row = dgvTeams.Rows[e.RowIndex];
             _selectedTeamId = Convert.ToInt32(row.Cells["TeamId"].Value);
-            txtTeamName.Text = row.Cells["TeamName"].Value?.ToString() ?? string.Empty;
+            var teamName = row.Cells["TeamName"].Value?.ToString() ?? string.Empty;
+            txtTeamName.Text = teamName;
             txtTeamTag.Text = row.Cells["Tag"].Value?.ToString() ?? string.Empty;
             cboTeamRegion.Text = row.Cells["Region"].Value?.ToString() ?? string.Empty;
             txtTeamCoach.Text = row.Cells["Coach"].Value?.ToString() ?? string.Empty;
+
+            LoadSelectedTeamRoster(_selectedTeamId.Value, teamName);
         }
 
         private void btnAddTeam_Click(object? sender, EventArgs e)
@@ -134,8 +273,8 @@ namespace QLEsport.Forms
             });
             db.SaveChanges();
 
+            LoadFilterDropdowns();
             LoadTeams();
-            LoadTeamDropdowns();
             ClearTeamForm();
             UiHelper.ShowInfo("Đã thêm đội tuyển mới thành công.");
         }
@@ -165,8 +304,8 @@ namespace QLEsport.Forms
             team.Coach = txtTeamCoach.Text.Trim();
             db.SaveChanges();
 
+            LoadFilterDropdowns();
             LoadTeams();
-            LoadTeamDropdowns();
             LoadPlayers();
             ClearTeamForm();
             UiHelper.ShowInfo("Đã cập nhật thông tin đội tuyển.");
@@ -197,10 +336,10 @@ namespace QLEsport.Forms
             db.Teams.Remove(team);
             db.SaveChanges();
 
-            LoadTeams();
-            LoadTeamDropdowns();
-            LoadPlayers();
             ClearTeamForm();
+            LoadFilterDropdowns();
+            LoadTeams();
+            LoadPlayers();
             UiHelper.ShowInfo("Đã xóa đội tuyển.");
         }
 
@@ -208,61 +347,31 @@ namespace QLEsport.Forms
 
         private void txtSearchTeam_TextChanged(object? sender, EventArgs e) => LoadTeams();
 
+        private void cboFilterTeamRegion_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (!_isLoadingCombo) LoadTeams();
+        }
+
         private void btnResetTeamSearch_Click(object? sender, EventArgs e)
         {
             txtSearchTeam.Clear();
+            if (cboFilterTeamRegion.Items.Count > 0) cboFilterTeamRegion.SelectedIndex = 0;
             LoadTeams();
         }
 
+        private void btnExportTeams_Click(object? sender, EventArgs e) =>
+            UiHelper.ExportDataGridViewToCsv(dgvTeams, "DanhSachDoiTuyen");
+
         // ==================== PLAYERS ====================
-
-        private void LoadTeamDropdowns()
-        {
-            _isLoadingCombo = true;
-            try
-            {
-                using var db = new AppDbContext();
-                var teams = db.Teams.AsNoTracking().OrderBy(t => t.TeamName).ToList();
-
-                var filterItems = new List<TeamDropdownItem>
-                {
-                    new() { TeamId = null, DisplayName = "-- Tất cả đội --" }
-                };
-                filterItems.AddRange(teams.Select(t => new TeamDropdownItem
-                {
-                    TeamId = t.TeamId,
-                    DisplayName = t.ToString()
-                }));
-
-                cboFilterTeam.DataSource = filterItems;
-                cboFilterTeam.DisplayMember = nameof(TeamDropdownItem.DisplayName);
-                cboFilterTeam.ValueMember = nameof(TeamDropdownItem.TeamId);
-
-                var assignItems = new List<TeamDropdownItem>
-                {
-                    new() { TeamId = null, DisplayName = "(Chưa có đội)" }
-                };
-                assignItems.AddRange(teams.Select(t => new TeamDropdownItem
-                {
-                    TeamId = t.TeamId,
-                    DisplayName = t.ToString()
-                }));
-
-                cboPlayerTeam.DataSource = assignItems;
-                cboPlayerTeam.DisplayMember = nameof(TeamDropdownItem.DisplayName);
-                cboPlayerTeam.ValueMember = nameof(TeamDropdownItem.TeamId);
-            }
-            finally
-            {
-                _isLoadingCombo = false;
-            }
-        }
 
         private void LoadPlayers()
         {
             using var db = new AppDbContext();
             var keyword = txtSearchPlayer.Text.Trim().ToLower();
             int? filterTeamId = (cboFilterTeam.SelectedItem as TeamDropdownItem)?.TeamId;
+            var filterRole = cboFilterRole.SelectedIndex > 0
+                ? cboFilterRole.SelectedItem?.ToString()
+                : null;
 
             var query = db.Players
                 .Include(p => p.Team)
@@ -272,6 +381,11 @@ namespace QLEsport.Forms
             if (filterTeamId.HasValue)
             {
                 query = query.Where(p => p.TeamId == filterTeamId.Value);
+            }
+
+            if (!string.IsNullOrEmpty(filterRole))
+            {
+                query = query.Where(p => p.Role == filterRole);
             }
 
             if (!string.IsNullOrEmpty(keyword))
@@ -298,6 +412,10 @@ namespace QLEsport.Forms
 
             dgvPlayers.DataSource = list;
 
+            var ages = list.Where(p => p.Age.HasValue).Select(p => p.Age!.Value).ToList();
+            double avgAge = ages.Count > 0 ? ages.Average() : 0;
+            lblPlayerSummary.Text = $"Hiển thị {list.Count} tuyển thủ  •  Độ tuổi trung bình: {avgAge:0.0} tuổi";
+
             if (dgvPlayers.Columns.Count > 0)
             {
                 dgvPlayers.Columns["PlayerId"]!.HeaderText = "Mã";
@@ -314,6 +432,57 @@ namespace QLEsport.Forms
                 dgvPlayers.Columns["Role"]!.FillWeight = 14;
                 dgvPlayers.Columns["Age"]!.FillWeight = 9;
                 dgvPlayers.Columns["TeamDisplay"]!.FillWeight = 20;
+                dgvPlayers.Columns["Age"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            }
+
+            if (_selectedPlayerId.HasValue)
+            {
+                UpdatePlayerProfileCard(_selectedPlayerId.Value);
+            }
+            else if (list.Count > 0)
+            {
+                UpdatePlayerProfileCard(list[0].PlayerId);
+            }
+        }
+
+        private void UpdatePlayerProfileCard(int playerId)
+        {
+            using var db = new AppDbContext();
+            var player = db.Players
+                .Include(p => p.Team)
+                .AsNoTracking()
+                .FirstOrDefault(p => p.PlayerId == playerId);
+
+            if (player == null)
+            {
+                lblCardIgn.Text = "Chọn tuyển thủ";
+                lblCardRoleAge.Text = "Vị trí: —  •  Tuổi: —";
+                lblCardTeam.Text = "Đội chủ quản: —";
+                lblCardExtra.Text = "Nhấp vào một dòng để xem hồ sơ tuyển thủ.";
+                return;
+            }
+
+            lblCardIgn.Text = player.IGN;
+            lblCardRoleAge.Text = $"Vị trí: {(string.IsNullOrWhiteSpace(player.Role) ? "Chưa rõ" : player.Role)}  •  {(player.Age.HasValue ? $"{player.Age} tuổi" : "Chưa rõ tuổi")}";
+
+            if (player.Team != null)
+            {
+                lblCardTeam.Text = $"Đội: {player.Team.TeamName} ({player.Team.Tag})  •  {player.Team.Region}";
+                var teammates = db.Players
+                    .AsNoTracking()
+                    .Where(p => p.TeamId == player.TeamId && p.PlayerId != player.PlayerId)
+                    .OrderBy(p => p.IGN)
+                    .Select(p => p.IGN)
+                    .Take(5)
+                    .ToList();
+
+                var teammatesText = teammates.Count > 0 ? string.Join(", ", teammates) : "Chưa có";
+                lblCardExtra.Text = $"Họ tên: {player.FullName}\r\nHLV: {player.Team.Coach}\r\nĐồng đội: {teammatesText}";
+            }
+            else
+            {
+                lblCardTeam.Text = "Đội chủ quản: Tuyển thủ tự do";
+                lblCardExtra.Text = $"Họ tên: {player.FullName}\r\nHiện chưa trực thuộc đội tuyển nào.";
             }
         }
 
@@ -346,6 +515,7 @@ namespace QLEsport.Forms
 
             int? teamId = row.Cells["TeamId"].Value == null ? null : Convert.ToInt32(row.Cells["TeamId"].Value);
             SelectTeamInCombo(cboPlayerTeam, teamId);
+            UpdatePlayerProfileCard(_selectedPlayerId.Value);
         }
 
         private static void SelectTeamInCombo(ComboBox combo, int? teamId)
@@ -384,6 +554,7 @@ namespace QLEsport.Forms
             });
             db.SaveChanges();
 
+            LoadFilterDropdowns();
             LoadPlayers();
             LoadTeams();
             ClearPlayerForm();
@@ -418,6 +589,7 @@ namespace QLEsport.Forms
             player.TeamId = teamId;
             db.SaveChanges();
 
+            LoadFilterDropdowns();
             LoadPlayers();
             LoadTeams();
             ClearPlayerForm();
@@ -442,9 +614,10 @@ namespace QLEsport.Forms
             db.Players.Remove(player);
             db.SaveChanges();
 
+            ClearPlayerForm();
+            LoadFilterDropdowns();
             LoadPlayers();
             LoadTeams();
-            ClearPlayerForm();
             UiHelper.ShowInfo("Đã xóa tuyển thủ.");
         }
 
@@ -457,11 +630,20 @@ namespace QLEsport.Forms
             if (!_isLoadingCombo) LoadPlayers();
         }
 
+        private void cboFilterRole_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (!_isLoadingCombo) LoadPlayers();
+        }
+
         private void btnResetPlayerSearch_Click(object? sender, EventArgs e)
         {
             txtSearchPlayer.Clear();
             if (cboFilterTeam.Items.Count > 0) cboFilterTeam.SelectedIndex = 0;
+            if (cboFilterRole.Items.Count > 0) cboFilterRole.SelectedIndex = 0;
             LoadPlayers();
         }
+
+        private void btnExportPlayers_Click(object? sender, EventArgs e) =>
+            UiHelper.ExportDataGridViewToCsv(dgvPlayers, "DanhSachTuyenThu");
     }
 }

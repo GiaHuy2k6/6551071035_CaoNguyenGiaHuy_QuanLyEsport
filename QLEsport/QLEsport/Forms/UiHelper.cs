@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace QLEsport.Forms
 {
     internal static class UiHelper
@@ -13,7 +15,7 @@ namespace QLEsport.Forms
         public static readonly Color GridSelectionBg = Color.FromArgb(224, 231, 255);
         public static readonly Color GridLineColor = Color.FromArgb(226, 232, 240);
 
-        public static void StyleDataGridView(DataGridView dgv)
+        public static void StyleDataGridView(DataGridView dgv, int rowHeight = 34)
         {
             dgv.BorderStyle = BorderStyle.None;
             dgv.BackgroundColor = Color.White;
@@ -22,7 +24,7 @@ namespace QLEsport.Forms
             dgv.EnableHeadersVisualStyles = false;
             dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            dgv.ColumnHeadersHeight = 40;
+            dgv.ColumnHeadersHeight = 38;
             dgv.RowHeadersVisible = false;
             dgv.AllowUserToAddRows = false;
             dgv.AllowUserToDeleteRows = false;
@@ -31,12 +33,14 @@ namespace QLEsport.Forms
             dgv.MultiSelect = false;
             dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgv.RowTemplate.Height = 36;
+            dgv.RowTemplate.Height = rowHeight;
 
             dgv.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
             {
                 BackColor = GridHeaderBg,
                 ForeColor = Color.White,
+                SelectionBackColor = GridHeaderBg,
+                SelectionForeColor = Color.White,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 Alignment = DataGridViewContentAlignment.MiddleLeft,
                 Padding = new Padding(8, 0, 8, 0)
@@ -59,6 +63,53 @@ namespace QLEsport.Forms
                 SelectionBackColor = GridSelectionBg,
                 SelectionForeColor = TextPrimary
             };
+        }
+
+        public static void ExportDataGridViewToCsv(DataGridView dgv, string defaultFileName)
+        {
+            if (dgv.Rows.Count == 0)
+            {
+                ShowWarning("Không có dữ liệu để xuất.");
+                return;
+            }
+
+            using var sfd = new SaveFileDialog
+            {
+                Filter = "CSV files (*.csv)|*.csv",
+                FileName = $"{defaultFileName}_{DateTime.Now:yyyyMMdd_HHmm}.csv",
+                Title = "Xuất dữ liệu ra file CSV"
+            };
+
+            if (sfd.ShowDialog() != DialogResult.OK)
+                return;
+
+            var visibleCols = dgv.Columns
+                .Cast<DataGridViewColumn>()
+                .Where(c => c.Visible)
+                .OrderBy(c => c.DisplayIndex)
+                .ToList();
+
+            var sb = new StringBuilder();
+            sb.AppendLine(string.Join(",", visibleCols.Select(c => EscapeCsv(c.HeaderText))));
+
+            foreach (DataGridViewRow row in dgv.Rows)
+            {
+                if (row.IsNewRow) continue;
+                var values = visibleCols.Select(c => EscapeCsv(row.Cells[c.Index].Value?.ToString() ?? string.Empty));
+                sb.AppendLine(string.Join(",", values));
+            }
+
+            File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            ShowInfo($"Đã xuất dữ liệu thành công:\n{sfd.FileName}");
+        }
+
+        private static string EscapeCsv(string value)
+        {
+            if (value.Contains(',') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
+            {
+                return $"\"{value.Replace("\"", "\"\"")}\"";
+            }
+            return value;
         }
 
         public static void ShowInfo(string message, string title = "Thông báo") =>

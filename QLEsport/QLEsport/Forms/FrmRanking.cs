@@ -1,3 +1,4 @@
+using System.Drawing.Drawing2D;
 using Microsoft.EntityFrameworkCore;
 using QLEsport.Data;
 
@@ -6,11 +7,13 @@ namespace QLEsport.Forms
     public partial class FrmRanking : Form
     {
         private bool _isLoadingRegions;
+        private List<(string Tag, int Points, int Rank)> _chartData = [];
 
         public FrmRanking()
         {
             InitializeComponent();
-            UiHelper.StyleDataGridView(dgvRanking);
+            UiHelper.StyleDataGridView(dgvRanking, 32);
+            UiHelper.StyleDataGridView(dgvTeamHistory, 30);
         }
 
         private void FrmRanking_Load(object? sender, EventArgs e)
@@ -59,11 +62,18 @@ namespace QLEsport.Forms
             var regionFilter = cboFilterRegion.SelectedIndex > 0
                 ? cboFilterRegion.SelectedItem?.ToString()
                 : null;
+            var keyword = txtSearchRank.Text.Trim().ToLower();
 
             var teamsQuery = db.Teams.AsNoTracking().AsQueryable();
             if (!string.IsNullOrEmpty(regionFilter))
             {
                 teamsQuery = teamsQuery.Where(t => t.Region == regionFilter);
+            }
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                teamsQuery = teamsQuery.Where(t =>
+                    t.TeamName.ToLower().Contains(keyword) ||
+                    t.Tag.ToLower().Contains(keyword));
             }
 
             var teams = teamsQuery.ToList();
@@ -105,12 +115,14 @@ namespace QLEsport.Forms
 
                     return new
                     {
+                        t.TeamId,
                         t.TeamName,
                         t.Tag,
                         t.Region,
                         Played = played,
                         Wins = wins,
                         Losses = losses,
+                        WinRateNum = winRate,
                         WinRate = $"{winRate:0.#}%",
                         DiffValue = diff,
                         DiffDisplay = diff > 0 ? $"+{diff}" : diff.ToString(),
@@ -123,6 +135,7 @@ namespace QLEsport.Forms
                 .ThenBy(x => x.TeamName)
                 .Select((x, idx) => new
                 {
+                    x.TeamId,
                     RankNum = idx + 1,
                     RankDisplay = $"#{idx + 1}",
                     x.TeamName,
@@ -131,6 +144,7 @@ namespace QLEsport.Forms
                     x.Played,
                     x.Wins,
                     x.Losses,
+                    x.WinRateNum,
                     x.WinRate,
                     x.DiffDisplay,
                     x.DiffValue,
@@ -138,21 +152,53 @@ namespace QLEsport.Forms
                 })
                 .ToList();
 
-            // Update KPI cards
+            // Update 4 KPI cards
             var leader = standings.FirstOrDefault();
-            lblLeaderValue.Text = leader != null
-                ? $"{leader.TeamName} ({leader.Points} đ)"
-                : "Chưa có dữ liệu";
+            if (leader != null)
+            {
+                lblLeaderValue.Text = leader.TeamName;
+                lblLeaderSub.Text = $"{leader.Points} điểm  •  Hiệu số {leader.DiffDisplay}";
+            }
+            else
+            {
+                lblLeaderValue.Text = "Chưa có";
+                lblLeaderSub.Text = "0 điểm • Hiệu số 0";
+            }
 
+            double completedPct = allMatches.Count > 0 ? (double)finishedMatches.Count / allMatches.Count * 100.0 : 0;
             lblCompletedValue.Text = $"{finishedMatches.Count} / {allMatches.Count}";
-            lblTotalGamesValue.Text = finishedMatches.Sum(m => m.ScoreA + m.ScoreB).ToString();
+            lblCompletedSub.Text = $"{completedPct:0.#}% tiến độ giải đấu";
+
+            int totalGames = finishedMatches.Sum(m => m.ScoreA + m.ScoreB);
+            double avgGames = finishedMatches.Count > 0 ? (double)totalGames / finishedMatches.Count : 0;
+            lblTotalGamesValue.Text = totalGames.ToString();
+            lblTotalGamesSub.Text = $"Trung bình {avgGames:0.0} ván/trận";
+
+            var bestDiff = standings
+                .OrderByDescending(x => x.DiffValue)
+                .ThenByDescending(x => x.WinRateNum)
+                .FirstOrDefault();
+
+            if (bestDiff != null)
+            {
+                var shortName = string.IsNullOrWhiteSpace(bestDiff.Tag) ? bestDiff.TeamName : bestDiff.Tag;
+                lblBestDiffValue.Text = $"{shortName} ({bestDiff.DiffDisplay})";
+                lblBestDiffSub.Text = $"Tỉ lệ thắng: {bestDiff.WinRate}";
+            }
+            else
+            {
+                lblBestDiffValue.Text = "Chưa có";
+                lblBestDiffSub.Text = "Tỉ lệ thắng: 0%";
+            }
 
             dgvRanking.DataSource = standings;
 
             if (dgvRanking.Columns.Count > 0)
             {
+                dgvRanking.Columns["TeamId"]!.Visible = false;
                 dgvRanking.Columns["RankNum"]!.Visible = false;
                 dgvRanking.Columns["DiffValue"]!.Visible = false;
+                dgvRanking.Columns["WinRateNum"]!.Visible = false;
 
                 dgvRanking.Columns["RankDisplay"]!.HeaderText = "Hạng";
                 dgvRanking.Columns["TeamName"]!.HeaderText = "Đội tuyển";
@@ -182,6 +228,97 @@ namespace QLEsport.Forms
                     dgvRanking.Columns[col]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 }
             }
+
+            // Prepare GDI+ Bar Chart data
+            _chartData = standings
+                .Take(8)
+                .Select(x => (
+                    Tag: string.IsNullOrWhiteSpace(x.Tag) ? x.TeamName : x.Tag,
+                    x.Points,
+                    Rank: x.RankNum
+                ))
+                .ToList();
+            pnlPointsChart.Invalidate();
+
+            // Load history for leading team by default
+            if (leader != null)
+            {
+                LoadTeamMatchHistory(leader.TeamId, leader.TeamName);
+            }
+            else
+            {
+                dgvTeamHistory.DataSource = null;
+                lblTeamHistoryTitle.Text = "Lịch sử thi đấu";
+            }
+        }
+
+        private void LoadTeamMatchHistory(int teamId, string teamName)
+        {
+            using var db = new AppDbContext();
+            var matches = db.Matches
+                .Include(m => m.TeamA)
+                .Include(m => m.TeamB)
+                .AsNoTracking()
+                .Where(m => m.TeamAId == teamId || m.TeamBId == teamId)
+                .OrderByDescending(m => m.MatchDate)
+                .ToList();
+
+            lblTeamHistoryTitle.Text = $"Lịch sử thi đấu — {teamName} ({matches.Count} trận)";
+
+            dgvTeamHistory.DataSource = matches
+                .Select(m =>
+                {
+                    bool isTeamA = m.TeamAId == teamId;
+                    var opponent = isTeamA ? m.TeamB : m.TeamA;
+                    int myScore = isTeamA ? m.ScoreA : m.ScoreB;
+                    int oppScore = isTeamA ? m.ScoreB : m.ScoreA;
+
+                    string result = m.Status switch
+                    {
+                        "Đã kết thúc" => myScore > oppScore ? "Thắng" : "Thua",
+                        "Đang đấu" => "Đang đấu",
+                        _ => "Chưa đấu"
+                    };
+
+                    return new
+                    {
+                        Ngay = m.MatchDate.ToString("dd/MM HH:mm"),
+                        DoiThu = opponent != null ? opponent.TeamName : "?",
+                        TheThuc = m.Format,
+                        TiSo = m.Status == "Chưa đấu" ? "-" : $"{myScore} - {oppScore}",
+                        KetQua = result
+                    };
+                })
+                .ToList();
+
+            if (dgvTeamHistory.Columns.Count > 0)
+            {
+                dgvTeamHistory.Columns["Ngay"]!.HeaderText = "Thời gian";
+                dgvTeamHistory.Columns["DoiThu"]!.HeaderText = "Đối thủ";
+                dgvTeamHistory.Columns["TheThuc"]!.HeaderText = "Thể thức";
+                dgvTeamHistory.Columns["TiSo"]!.HeaderText = "Tỉ số";
+                dgvTeamHistory.Columns["KetQua"]!.HeaderText = "Kết quả";
+
+                dgvTeamHistory.Columns["Ngay"]!.FillWeight = 23;
+                dgvTeamHistory.Columns["DoiThu"]!.FillWeight = 33;
+                dgvTeamHistory.Columns["TheThuc"]!.FillWeight = 14;
+                dgvTeamHistory.Columns["TiSo"]!.FillWeight = 14;
+                dgvTeamHistory.Columns["KetQua"]!.FillWeight = 16;
+
+                dgvTeamHistory.Columns["TheThuc"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgvTeamHistory.Columns["TiSo"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgvTeamHistory.Columns["KetQua"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            }
+        }
+
+        private void dgvRanking_CellClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            var row = dgvRanking.Rows[e.RowIndex];
+            int teamId = Convert.ToInt32(row.Cells["TeamId"].Value);
+            string teamName = row.Cells["TeamName"].Value?.ToString() ?? string.Empty;
+            LoadTeamMatchHistory(teamId, teamName);
         }
 
         private void dgvRanking_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
@@ -217,6 +354,110 @@ namespace QLEsport.Forms
             }
         }
 
+        private void dgvTeamHistory_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+            var colName = dgvTeamHistory.Columns[e.ColumnIndex].Name;
+
+            if (colName == "KetQua" && e.Value != null)
+            {
+                var res = e.Value.ToString();
+                e.CellStyle!.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                if (res == "Thắng") e.CellStyle.ForeColor = Color.FromArgb(21, 128, 61);
+                else if (res == "Thua") e.CellStyle.ForeColor = Color.FromArgb(220, 38, 38);
+                else if (res == "Đang đấu") e.CellStyle.ForeColor = Color.FromArgb(217, 119, 6);
+                else e.CellStyle.ForeColor = Color.FromArgb(100, 116, 139);
+            }
+            else if (colName == "TiSo")
+            {
+                e.CellStyle!.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            }
+        }
+
+        private void pnlPointsChart_Paint(object? sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            int w = pnlPointsChart.ClientSize.Width;
+            int h = pnlPointsChart.ClientSize.Height;
+
+            if (_chartData.Count == 0 || w < 60 || h < 60)
+            {
+                using var emptyFont = new Font("Segoe UI", 9.5F);
+                using var emptyBrush = new SolidBrush(UiHelper.TextSecondary);
+                g.DrawString("Chưa có dữ liệu bảng xếp hạng.", emptyFont, emptyBrush, 8, 24);
+                return;
+            }
+
+            int padLeft = 36;
+            int padRight = 14;
+            int padTop = 24;
+            int padBottom = 30;
+            int chartW = Math.Max(40, w - padLeft - padRight);
+            int chartH = Math.Max(40, h - padTop - padBottom);
+            int maxPoints = Math.Max(3, _chartData.Max(x => x.Points));
+            if (maxPoints % 3 != 0) maxPoints = ((maxPoints / 3) + 1) * 3;
+
+            using var gridPen = new Pen(Color.FromArgb(226, 232, 240), 1);
+            using var axisPen = new Pen(Color.FromArgb(148, 163, 184), 1);
+            using var axisFont = new Font("Segoe UI", 8F);
+            using var labelFont = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            using var axisBrush = new SolidBrush(UiHelper.TextSecondary);
+            using var textBrush = new SolidBrush(UiHelper.TextPrimary);
+
+            // Horizontal gridlines (3 steps)
+            int steps = 3;
+            for (int i = 0; i <= steps; i++)
+            {
+                int val = maxPoints * i / steps;
+                int y = padTop + chartH - (int)Math.Round((double)chartH * i / steps);
+                g.DrawLine(i == 0 ? axisPen : gridPen, padLeft, y, padLeft + chartW, y);
+                var valStr = val.ToString();
+                var sz = g.MeasureString(valStr, axisFont);
+                g.DrawString(valStr, axisFont, axisBrush, padLeft - sz.Width - 6, y - sz.Height / 2);
+            }
+
+            int count = _chartData.Count;
+            float slotW = (float)chartW / count;
+            int barW = Math.Clamp((int)(slotW * 0.52f), 18, 52);
+
+            for (int i = 0; i < count; i++)
+            {
+                var (tag, points, rank) = _chartData[i];
+                int barH = points > 0 ? Math.Max(6, (int)Math.Round((double)points / maxPoints * chartH)) : 3;
+                int x = padLeft + (int)Math.Round(i * slotW + (slotW - barW) / 2f);
+                int y = padTop + chartH - barH;
+
+                Color barColor = rank switch
+                {
+                    1 => Color.FromArgb(234, 179, 8),
+                    2 => Color.FromArgb(79, 70, 229),
+                    3 => Color.FromArgb(16, 185, 129),
+                    _ => Color.FromArgb(148, 163, 184)
+                };
+
+                using var barBrush = new SolidBrush(barColor);
+                g.FillRectangle(barBrush, x, y, barW, barH);
+
+                // Point value above bar
+                var ptStr = $"{points}đ";
+                var ptSz = g.MeasureString(ptStr, labelFont);
+                g.DrawString(ptStr, labelFont, textBrush, x + (barW - ptSz.Width) / 2f, y - ptSz.Height - 2);
+
+                // Team tag below X-axis
+                var tagDisplay = tag.Length > 8 ? tag[..8] : tag;
+                var tagSz = g.MeasureString(tagDisplay, labelFont);
+                g.DrawString(tagDisplay, labelFont, textBrush, x + (barW - tagSz.Width) / 2f, padTop + chartH + 6);
+            }
+        }
+
+        private void pnlPointsChart_Resize(object? sender, EventArgs e) =>
+            pnlPointsChart.Invalidate();
+
+        private void txtSearchRank_TextChanged(object? sender, EventArgs e) =>
+            LoadRankingData();
+
         private void cboFilterRegion_SelectedIndexChanged(object? sender, EventArgs e)
         {
             if (!_isLoadingRegions) LoadRankingData();
@@ -227,5 +468,8 @@ namespace QLEsport.Forms
             LoadRegionFilter();
             LoadRankingData();
         }
+
+        private void btnExportRank_Click(object? sender, EventArgs e) =>
+            UiHelper.ExportDataGridViewToCsv(dgvRanking, "BangXepHang");
     }
 }

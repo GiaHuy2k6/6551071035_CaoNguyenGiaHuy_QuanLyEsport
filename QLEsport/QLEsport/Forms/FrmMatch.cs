@@ -12,7 +12,7 @@ namespace QLEsport.Forms
         public FrmMatch()
         {
             InitializeComponent();
-            UiHelper.StyleDataGridView(dgvMatches);
+            UiHelper.StyleDataGridView(dgvMatches, 34);
         }
 
         private void FrmMatch_Load(object? sender, EventArgs e)
@@ -21,6 +21,7 @@ namespace QLEsport.Forms
             try
             {
                 cboFilterStatus.SelectedIndex = 0;
+                cboFilterFormat.SelectedIndex = 0;
                 cboFormat.SelectedIndex = 1; // BO3
                 cboStatus.SelectedIndex = 0; // Chưa đấu
                 LoadTeamCombos();
@@ -30,6 +31,7 @@ namespace QLEsport.Forms
                 _isInitializing = false;
             }
 
+            UpdatePreviewBanner();
             LoadMatches();
         }
 
@@ -53,11 +55,42 @@ namespace QLEsport.Forms
             }
         }
 
+        private void UpdatePreviewBanner()
+        {
+            var tagA = cboTeamA.SelectedItem is Team ta
+                ? (string.IsNullOrWhiteSpace(ta.Tag) ? ta.TeamName : ta.Tag)
+                : "ĐỘI A";
+            var tagB = cboTeamB.SelectedItem is Team tb
+                ? (string.IsNullOrWhiteSpace(tb.Tag) ? tb.TeamName : tb.Tag)
+                : "ĐỘI B";
+            var format = cboFormat.SelectedItem?.ToString() ?? "BO3";
+            var status = cboStatus.SelectedItem?.ToString() ?? "Chưa đấu";
+
+            lblPreviewBadge.Text = $"BẢNG TỈ SỐ TRỰC QUAN  •  {format}";
+            lblPreviewScore.Text = status == "Chưa đấu"
+                ? $"{tagA}   vs   {tagB}"
+                : $"{tagA}   {(int)numScoreA.Value} : {(int)numScoreB.Value}   {tagB}";
+            lblPreviewInfo.Text = $"{status}  •  {dtpMatchDate.Value:dd/MM/yyyy HH:mm}";
+
+            lblPreviewBadge.ForeColor = status switch
+            {
+                "Đang đấu" => Color.FromArgb(248, 113, 113),
+                "Đã kết thúc" => Color.FromArgb(52, 211, 153),
+                _ => Color.FromArgb(250, 204, 21)
+            };
+        }
+
+        private void MatchInput_Changed(object? sender, EventArgs e)
+        {
+            if (!_isInitializing) UpdatePreviewBanner();
+        }
+
         private void LoadMatches()
         {
             using var db = new AppDbContext();
             var keyword = txtSearchMatch.Text.Trim().ToLower();
             var statusFilter = cboFilterStatus.SelectedIndex > 0 ? cboFilterStatus.SelectedItem?.ToString() : null;
+            var formatFilter = cboFilterFormat.SelectedIndex > 0 ? cboFilterFormat.SelectedItem?.ToString() : null;
 
             var query = db.Matches
                 .Include(m => m.TeamA)
@@ -68,6 +101,11 @@ namespace QLEsport.Forms
             if (!string.IsNullOrEmpty(statusFilter))
             {
                 query = query.Where(m => m.Status == statusFilter);
+            }
+
+            if (!string.IsNullOrEmpty(formatFilter))
+            {
+                query = query.Where(m => m.Format == formatFilter);
             }
 
             if (!string.IsNullOrEmpty(keyword))
@@ -98,6 +136,11 @@ namespace QLEsport.Forms
                 .ToList();
 
             dgvMatches.DataSource = list;
+
+            int finishedCount = list.Count(m => m.Status == "Đã kết thúc");
+            int liveCount = list.Count(m => m.Status == "Đang đấu");
+            int upcomingCount = list.Count(m => m.Status == "Chưa đấu");
+            lblMatchSummary.Text = $"Hiển thị {list.Count} trận  •  Đã kết thúc: {finishedCount}  •  Đang đấu: {liveCount}  •  Chưa đấu: {upcomingCount}";
 
             if (dgvMatches.Columns.Count > 0)
             {
@@ -171,6 +214,7 @@ namespace QLEsport.Forms
             numScoreA.Value = 0;
             numScoreB.Value = 0;
             dgvMatches.ClearSelection();
+            UpdatePreviewBanner();
         }
 
         private bool ValidateMatchInput(out int teamAId, out int teamBId)
@@ -209,20 +253,80 @@ namespace QLEsport.Forms
             var row = dgvMatches.Rows[e.RowIndex];
             _selectedMatchId = Convert.ToInt32(row.Cells["MatchId"].Value);
 
-            int teamAId = Convert.ToInt32(row.Cells["TeamAId"].Value);
-            int teamBId = Convert.ToInt32(row.Cells["TeamBId"].Value);
-            cboTeamA.SelectedValue = teamAId;
-            cboTeamB.SelectedValue = teamBId;
-
-            if (row.Cells["RawDate"].Value is DateTime dt)
+            _isInitializing = true;
+            try
             {
-                dtpMatchDate.Value = dt;
+                int teamAId = Convert.ToInt32(row.Cells["TeamAId"].Value);
+                int teamBId = Convert.ToInt32(row.Cells["TeamBId"].Value);
+                cboTeamA.SelectedValue = teamAId;
+                cboTeamB.SelectedValue = teamBId;
+
+                if (row.Cells["RawDate"].Value is DateTime dt)
+                {
+                    dtpMatchDate.Value = dt;
+                }
+
+                cboFormat.SelectedItem = row.Cells["Format"].Value?.ToString() ?? "BO3";
+                cboStatus.SelectedItem = row.Cells["Status"].Value?.ToString() ?? "Chưa đấu";
+                numScoreA.Value = Convert.ToInt32(row.Cells["ScoreA"].Value);
+                numScoreB.Value = Convert.ToInt32(row.Cells["ScoreB"].Value);
+            }
+            finally
+            {
+                _isInitializing = false;
             }
 
-            cboFormat.SelectedItem = row.Cells["Format"].Value?.ToString() ?? "BO3";
-            cboStatus.SelectedItem = row.Cells["Status"].Value?.ToString() ?? "Chưa đấu";
-            numScoreA.Value = Convert.ToInt32(row.Cells["ScoreA"].Value);
-            numScoreB.Value = Convert.ToInt32(row.Cells["ScoreB"].Value);
+            UpdatePreviewBanner();
+        }
+
+        private void btnSwapTeams_Click(object? sender, EventArgs e)
+        {
+            if (cboTeamA.SelectedValue == null || cboTeamB.SelectedValue == null) return;
+
+            _isInitializing = true;
+            try
+            {
+                var tempTeam = cboTeamA.SelectedValue;
+                cboTeamA.SelectedValue = cboTeamB.SelectedValue;
+                cboTeamB.SelectedValue = tempTeam;
+
+                var tempScore = numScoreA.Value;
+                numScoreA.Value = numScoreB.Value;
+                numScoreB.Value = tempScore;
+            }
+            finally
+            {
+                _isInitializing = false;
+            }
+
+            UpdatePreviewBanner();
+        }
+
+        private void btnPlusA_Click(object? sender, EventArgs e)
+        {
+            if (numScoreA.Value < numScoreA.Maximum) numScoreA.Value++;
+            if (cboStatus.SelectedItem?.ToString() == "Chưa đấu")
+                cboStatus.SelectedItem = "Đang đấu";
+            UpdatePreviewBanner();
+        }
+
+        private void btnPlusB_Click(object? sender, EventArgs e)
+        {
+            if (numScoreB.Value < numScoreB.Maximum) numScoreB.Value++;
+            if (cboStatus.SelectedItem?.ToString() == "Chưa đấu")
+                cboStatus.SelectedItem = "Đang đấu";
+            UpdatePreviewBanner();
+        }
+
+        private void btnFinishQuick_Click(object? sender, EventArgs e)
+        {
+            cboStatus.SelectedItem = "Đã kết thúc";
+            UpdatePreviewBanner();
+
+            if (_selectedMatchId != null)
+            {
+                btnUpdateMatch_Click(sender, e);
+            }
         }
 
         private void btnAddMatch_Click(object? sender, EventArgs e)
@@ -310,11 +414,20 @@ namespace QLEsport.Forms
             if (!_isInitializing) LoadMatches();
         }
 
+        private void cboFilterFormat_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (!_isInitializing) LoadMatches();
+        }
+
         private void btnResetMatchFilter_Click(object? sender, EventArgs e)
         {
             txtSearchMatch.Clear();
             cboFilterStatus.SelectedIndex = 0;
+            cboFilterFormat.SelectedIndex = 0;
             LoadMatches();
         }
+
+        private void btnExportMatches_Click(object? sender, EventArgs e) =>
+            UiHelper.ExportDataGridViewToCsv(dgvMatches, "LichThiDau");
     }
 }
